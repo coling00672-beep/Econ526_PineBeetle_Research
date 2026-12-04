@@ -27,8 +27,12 @@ summary(cs0)                      # includes the pre-trend test p-value
 E_WIN <- c(-Inf, Inf)
 es0 <- aggte(cs0, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
 es1 <- aggte(cs1, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
-ggsave(file.path(DIR$fig, "es_cs_uncond.png"), ggdid(es0), width = 7, height = 4)
-ggsave(file.path(DIR$fig, "es_cs_pine.png"),   ggdid(es1), width = 7, height = 4)
+ggsave(file.path(DIR$fig, "es_cs_uncond.png"),
+       ggdid(es0) + ggtitle("Callaway-Sant'Anna event study (all cohorts), unadjusted"),
+       width = 7, height = 4)
+ggsave(file.path(DIR$fig, "es_cs_pine.png"),
+       ggdid(es1) + ggtitle("Callaway-Sant'Anna event study (all cohorts), pine-adjusted"),
+       width = 7, height = 4)
 att0    <- aggte(cs0, type = "group",  na.rm = TRUE)
 att1    <- aggte(cs1, type = "group",  na.rm = TRUE)
 simple0 <- aggte(cs0, type = "simple", na.rm = TRUE)
@@ -57,5 +61,61 @@ write.csv(headline, file.path(DIR$tab, "headline.csv"), row.names = FALSE)
 saveRDS(list(twfe0 = twfe0, twfe1 = twfe1, cs0 = cs0, cs1 = cs1, es0 = es0, es1 = es1,
              sa0 = sa0, sa1 = sa1), file.path(DIR$clean, "models_main.rds"))
 
-# Cohort-level figures and titled event-study plots
-source("R/04b_plots.R")
+
+# =====================================================================
+# 5. COHORT-LEVEL FIGURES
+# Uses the models estimated above; no new estimation.
+# =====================================================================
+
+# Cohort labels with cell counts, shared by both figures below
+n_lab <- panel |> filter(cohort > 0) |> distinct(cell_id, cohort) |> count(cohort) |>
+  mutate(lab = sprintf("Cohort %d (%d cells)", cohort, n))
+
+# ---- 5a. Raw trends: average cut share by calendar year -----------------------
+# One panel per cohort: that cohort's cells against the never-treated controls,
+# dashed line where treatment starts. The direct visual check of parallel
+# trends: before the line the two series should move together (a constant gap
+# is fine; a changing gap is not).
+never   <- panel |> filter(cohort == 0) |> group_by(year) |>
+  summarise(cut = mean(cut_share), .groups = "drop")
+raw <- bind_rows(
+  panel |> filter(cohort > 0) |> group_by(cohort, year) |>
+    summarise(cut = mean(cut_share), .groups = "drop") |> mutate(group = "Treated cohort"),
+  tidyr::crossing(cohort = n_lab$cohort, never) |> mutate(group = "Never treated")) |>
+  left_join(n_lab, by = "cohort")
+p_raw <- ggplot(raw, aes(year, cut, colour = group)) +
+  geom_line() + geom_point(size = 0.8) +
+  geom_vline(aes(xintercept = cohort - 0.5), linetype = "dashed", colour = "grey40") +
+  facet_wrap(~ lab, ncol = 3) +
+  scale_colour_manual(values = c("Treated cohort" = "red3", "Never treated" = "forestgreen")) +
+  labs(title = "Raw trends: mean share of cell harvested, by cohort vs never-treated",
+       x = NULL, y = "Mean cut share", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom")
+ggsave(file.path(DIR$fig, "raw_trends_by_cohort.png"), p_raw, width = 11, height = 9)
+
+# ---- 5b. Event study for each cohort (Callaway-Sant'Anna ATT(g,t)) -------------
+# Each point: cohort g's change in logging since g-1 minus the never-treated
+# cells' change over the same years. Points before the dashed line are that
+# cohort's own pre-trend test. Simultaneous 95% bands when did reports a
+# critical value, pointwise otherwise.
+cohort_es <- function(cs, title) {
+  crit <- if (!is.null(cs$c) && is.finite(cs$c)) cs$c else 1.96
+  d <- tibble(cohort = cs$group, year = cs$t, att = cs$att, se = cs$se) |>
+    left_join(n_lab, by = "cohort") |>
+    mutate(lo = att - crit * se, hi = att + crit * se,
+           period = ifelse(year < cohort, "Pre", "Post"))
+  ggplot(d, aes(year, att, colour = period)) +
+    geom_hline(yintercept = 0) +
+    geom_vline(aes(xintercept = cohort - 0.5), linetype = "dashed", colour = "grey40") +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.3, na.rm = TRUE) +
+    geom_point(size = 1.2) +
+    facet_wrap(~ lab, ncol = 3, scales = "free_y") +
+    scale_colour_manual(values = c(Pre = "grey35", Post = "red3")) +
+    labs(title = title, x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
+    theme_bw() + theme(legend.position = "bottom")
+}
+ggsave(file.path(DIR$fig, "es_cs_by_cohort_uncond.png"),
+       cohort_es(cs0, "Callaway-Sant'Anna by cohort, unadjusted"), width = 11, height = 9)
+ggsave(file.path(DIR$fig, "es_cs_by_cohort_pine.png"),
+       cohort_es(cs1, "Callaway-Sant'Anna by cohort, pine-adjusted (doubly robust)"),
+       width = 11, height = 9)
