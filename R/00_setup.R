@@ -16,7 +16,8 @@ suppressPackageStartupMessages({
 
 # Test mode: four adjoining sheets around Prince George (093B, G, H, J), so the
 # whole pipeline runs end to end quickly. Its outputs go to separate folders,
-# so test files and real files never mix. Set FALSE for the real run.
+# so test files and real files never mix. Set FALSE for the real run, or TRUE
+# for the test run.
 TEST        <- FALSE
 TEST_SHEETS <- c("093B", "093G", "093H", "093J")
 

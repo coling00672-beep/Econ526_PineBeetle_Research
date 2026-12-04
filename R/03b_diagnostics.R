@@ -26,7 +26,11 @@ dir.create(DIAG, recursive = TRUE, showWarnings = FALSE)
 runs <- list(
   "0_baseline"      = list(),
   "1_symmetric"     = list(pre_rule = "symmetric"),
-  "2_neighbourhood" = list(sample_rule = "neighbourhood"),
+  # Neighbourhood rule at three radii: 2 km (land within 1-2 km of roads counts
+  # as accessible in BC's State of the Forest access indicator), 5 and 10 km.
+  "2a_nbhd_2km"     = list(sample_rule = "neighbourhood", nbhd_km = 2),
+  "2b_nbhd_5km"     = list(sample_rule = "neighbourhood", nbhd_km = 5),
+  "2c_nbhd_10km"    = list(sample_rule = "neighbourhood", nbhd_km = 10),
   "3_anticipation"  = list(anticipation = 1),
   "4_notyettreated" = list(control_group = "notyettreated"),
   "5a_pine_dr"      = list(xf = ~ pine01, est_method = "dr"),
@@ -34,6 +38,14 @@ runs <- list(
   "5c_pine_ipw"     = list(xf = ~ pine01, est_method = "ipw"),
   "5d_pine_trimmed" = list(xf = ~ pine01, est_method = "dr", trim = TRUE)
 )
+
+# Which runs to execute this time. NULL = all of them. Runs left out stay
+# defined above; their earlier results stay in their own dated folders.
+RUN_ONLY <- c("0_baseline", "2a_nbhd_2km", "2b_nbhd_5km", "2c_nbhd_10km")
+if (!is.null(RUN_ONLY)) {
+  stopifnot(all(RUN_ONLY %in% names(runs)))
+  runs <- runs[RUN_ONLY]
+}
 
 # ---- 2. Helpers -------------------------------------------------------------
 # A run's value for a setting, or the main specification's value if unchanged
@@ -70,17 +82,24 @@ raw_trends <- function(d, ctrl = "nevertreated") {
   bind_rows(treat, comp) |> inner_join(n_lab, by = "cohort")
 }
 
-# Neighbourhood logging is computed once from the 1 km layers on disk.
-nb <- nbhd_cut(wide)
+# Neighbourhood logging, computed once per radius from the 1 km layers on disk.
+nb_cache <- list()
+get_nb <- function(km) {
+  k <- as.character(km)
+  if (is.null(nb_cache[[k]])) nb_cache[[k]] <<- nbhd_cut(wide, km)
+  nb_cache[[k]]
+}
 
-# Runs that share the same sample rules share one panel (built once).
+# Runs that share the same sample rules (and radius) share one panel, built once.
 panels <- list()
 get_panel <- function(r) {
   pr  <- setting(r, "pre_rule", P$pre_rule)
   sr  <- setting(r, "sample_rule", P$sample_rule)
-  key <- paste(pr, sr)
+  km  <- setting(r, "nbhd_km", P$nbhd_km)
+  key <- if (sr == "neighbourhood") paste(pr, sr, km) else paste(pr, sr)
   if (is.null(panels[[key]]))
-    panels[[key]] <<- build_panel(wide, pre_rule = pr, sample_rule = sr, nbhd = nb)$panel
+    panels[[key]] <<- build_panel(wide, pre_rule = pr, sample_rule = sr,
+                                  nbhd = if (sr == "neighbourhood") get_nb(km))$panel
   panels[[key]]
 }
 
