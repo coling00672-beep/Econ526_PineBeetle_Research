@@ -46,12 +46,26 @@ load_layer <- function(sheet, v, yr) {
 cols   <- function(d, key, yrs) as.matrix(d[paste0(key, "_", yrs)])
 rowMax <- function(m) do.call(pmax, c(as.data.frame(m), na.rm = TRUE))
 
+# Summed 2001-05 cut share within nbhd_km of each cell (own cell included),
+# from the 1 km cut layers saved by 02_import.R. Used by the neighbourhood rule.
+# Returns one value per row of the wide table.
+nbhd_cut <- function(wide, km = P$nbhd_km) {
+  cut <- rast(file.path(DIR$interim, sprintf("cut_%d.tif", PRE)))
+  tot <- sum(cut, na.rm = TRUE)
+  w   <- (focalMat(tot, km * 1000, type = "circle") > 0) * 1
+  nb  <- focal(ifel(is.na(tot), 0, tot), w, fun = "sum", na.rm = TRUE)
+  values(nb, mat = FALSE)[wide$cell_id]
+}
+
 # Applies the sample rules in order on the wide table (one row per cell,
 # so this is fast), records how many cells each rule leaves, and only then
 # reshapes the kept cells to a long cell-year panel.
 build_panel <- function(wide, tau = P$tau, burn_max = P$burn_max,
                         never_frac = P$never_frac, cut_min = P$cut_min,
-                        min_cohort = P$min_cohort, zone_min_share = P$zone_min_share) {
+                        min_cohort = P$min_cohort, zone_min_share = P$zone_min_share,
+                        pre_rule = P$pre_rule, sample_rule = P$sample_rule, nbhd = NULL) {
+  stopifnot(pre_rule %in% c("asymmetric", "symmetric"),
+            sample_rule %in% c("cell", "neighbourhood"))
   # Cohort = first year from 2006 on in which IBM_mid share reaches tau (0 = never)
   post <- cols(wide, "mpb", POST) >= tau
   post[is.na(post)] <- FALSE
@@ -65,15 +79,27 @@ build_panel <- function(wide, tau = P$tau, burn_max = P$burn_max,
     cohort    = ifelse(rowSums(post) > 0,
                        POST[max.col(post * 1, ties.method = "first")], 0L))
 
+  # The two switchable rules (see pre_rule and sample_rule in 00_setup.R).
+  # nbhd can be passed in precomputed, so repeated calls skip the raster step.
+  pre_cap <- if (pre_rule == "symmetric") tau * never_frac else tau
+  cut_ok  <- if (sample_rule == "neighbourhood") {
+    if (is.null(nbhd)) nbhd <- nbhd_cut(wide)
+    nbhd > cut_min
+  } else cells$base_cut > cut_min
+
   # Each rule is cumulative; NA counts as failing the rule.
   steps <- list(
     "all cells in BC"          = rep(TRUE, nrow(cells)),
     "outcome observed all yrs" = cells$complete,
-    "not infested 2001-05"     = cells$base_mpb < tau,
-    "some 2001-05 cutting"     = cells$base_cut > cut_min,
+    "not infested 2001-05"     = cells$base_mpb < pre_cap,
+    "some 2001-05 cutting"     = cut_ok,
     "low 2001-05 burn"         = cells$base_burn < burn_max,
     "pine share known"         = !is.na(cells$pine01),
     "clean never-treated band" = cells$cohort > 0 | cells$peak_mpb < tau * never_frac)
+  if (pre_rule == "symmetric")
+    names(steps)[3] <- sprintf("not infested 2001-05 (below %.3f)", pre_cap)
+  if (sample_rule == "neighbourhood")
+    names(steps)[4] <- sprintf("2001-05 cutting within %g km", P$nbhd_km)
   flags <- Reduce(`&`, map(steps, ~ .x %in% TRUE), accumulate = TRUE)
 
   # Two rules that depend on who survived the rules above, so they come last.
@@ -129,12 +155,16 @@ thin <- function(dat, frac = 0.2, seed = 1) {
   dat |> filter(cohort > 0 | cell_id %in% never$cell_id)
 }
 
-# Callaway-Sant'Anna with never-treated controls and a universal base period
-# (every year compared with g-1, which gives the usual event-study picture).
-cs_fit <- function(dat, xf = ~ 1, y = "cut_share") {
+# Callaway-Sant'Anna with a universal base period (every year compared with
+# g-1, or g-1-anticipation, which gives the usual event-study picture).
+# Control group and anticipation follow the switches in 00_setup.R unless
+# given; est_method can be "dr" (doubly robust), "reg" or "ipw".
+cs_fit <- function(dat, xf = ~ 1, y = "cut_share", anticipation = P$anticipation,
+                   control_group = P$control_group, est_method = "dr") {
   did::att_gt(yname = y, tname = "year", idname = "cell_id", gname = "cohort",
               xformla = xf, data = as.data.frame(dat),
-              control_group = "nevertreated", est_method = "dr",
+              control_group = control_group, anticipation = anticipation,
+              est_method = est_method,
               base_period = "universal",
               clustervars = c("cell_id", "block"))   # must include idname
 }

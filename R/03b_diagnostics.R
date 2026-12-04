@@ -1,0 +1,202 @@
+# =====================================================================
+# 03b_diagnostics.R: what drives the pre-trend?
+# Re-estimates the cohort event studies (Callaway-Sant'Anna) under runs that
+# each change ONE setting from the current main specification (run 0), and
+# saves them side by side so the runs can be compared.
+#
+# A decision tool, not part of the main chain (02 -> 03 -> 04 -> 05): it
+# overwrites nothing there and needs only the outputs of 02 and 03. Every
+# run of this script writes to its own dated folder, so earlier results are
+# kept. Expect it to take a while: one Callaway-Sant'Anna fit per run.
+# =====================================================================
+source("R/00_setup.R")
+library(did); library(ggplot2)
+wide <- read_parquet(file.path(DIR$clean, "cells_wide.parquet"))
+
+DIAG <- file.path("output", out, "diagnostics", format(Sys.time(), "%Y-%m-%d_%H%M"))
+dir.create(DIAG, recursive = TRUE, showWarnings = FALSE)
+
+# ---- 1. The runs ----------------------------------------------------------
+# Each entry lists only what differs from the main specification in 00_setup.R.
+# Runs 0-4 are unadjusted. The pine runs (5a-5d) test whether the shrinking of
+# the pre-trend under pine adjustment is real: 5a is the main pine-adjusted
+# spec (doubly robust) as their reference; 5b uses only the outcome model,
+# 5c only the reweighting, 5d the doubly robust estimator after trimming cells
+# with extreme propensity scores (where a few controls would get huge weights).
+runs <- list(
+  "0_baseline"      = list(),
+  "1_symmetric"     = list(pre_rule = "symmetric"),
+  "2_neighbourhood" = list(sample_rule = "neighbourhood"),
+  "3_anticipation"  = list(anticipation = 1),
+  "4_notyettreated" = list(control_group = "notyettreated"),
+  "5a_pine_dr"      = list(xf = ~ pine01, est_method = "dr"),
+  "5b_pine_reg"     = list(xf = ~ pine01, est_method = "reg"),
+  "5c_pine_ipw"     = list(xf = ~ pine01, est_method = "ipw"),
+  "5d_pine_trimmed" = list(xf = ~ pine01, est_method = "dr", trim = TRUE)
+)
+
+# ---- 2. Helpers -------------------------------------------------------------
+# A run's value for a setting, or the main specification's value if unchanged
+setting <- function(r, k, default) if (is.null(r[[k]])) default else r[[k]]
+
+# Propensity-score trimming (Crump et al. 2009): keep cells whose estimated
+# probability of ever being treated, given pine share, lies in [0.1, 0.9].
+# Narrows the estimand to cells with comparable counterparts in both groups.
+trim_ps <- function(panel, lo = 0.1, hi = 0.9) {
+  cl <- distinct(panel, cell_id, cohort, pine01) |> mutate(d = as.integer(cohort > 0))
+  ps <- fitted(glm(d ~ pine01, family = binomial, data = cl))
+  filter(panel, cell_id %in% cl$cell_id[ps >= lo & ps <= hi])
+}
+
+# Raw trends for one run's sample: mean cut share by calendar year for each
+# cohort, against that run's comparison group (never-treated cells, or for
+# not-yet-treated runs, cells of other cohorts not yet treated in that year plus
+# never-treated cells). Panel labels carry the run's cohort sizes.
+raw_trends <- function(d, ctrl = "nevertreated") {
+  n_lab <- d |> filter(cohort > 0) |> distinct(cell_id, cohort) |> count(cohort) |>
+    mutate(lab = sprintf("Cohort %d (%d cells)", cohort, n))
+  treat <- d |> filter(cohort > 0) |> group_by(cohort, year) |>
+    summarise(cut = mean(cut_share), .groups = "drop") |> mutate(group = "Treated cohort")
+  if (ctrl == "notyettreated") {
+    comp <- map_dfr(n_lab$cohort, function(g)
+      d |> filter(cohort != g, cohort == 0 | year < cohort) |> group_by(year) |>
+        summarise(cut = mean(cut_share), .groups = "drop") |> mutate(cohort = g))
+    comp$group <- "Not yet treated"
+  } else {
+    nv   <- d |> filter(cohort == 0) |> group_by(year) |>
+      summarise(cut = mean(cut_share), .groups = "drop")
+    comp <- tidyr::crossing(cohort = n_lab$cohort, nv) |> mutate(group = "Never treated")
+  }
+  bind_rows(treat, comp) |> inner_join(n_lab, by = "cohort")
+}
+
+# Neighbourhood logging is computed once from the 1 km layers on disk.
+nb <- nbhd_cut(wide)
+
+# Runs that share the same sample rules share one panel (built once).
+panels <- list()
+get_panel <- function(r) {
+  pr  <- setting(r, "pre_rule", P$pre_rule)
+  sr  <- setting(r, "sample_rule", P$sample_rule)
+  key <- paste(pr, sr)
+  if (is.null(panels[[key]]))
+    panels[[key]] <<- build_panel(wide, pre_rule = pr, sample_rule = sr, nbhd = nb)$panel
+  panels[[key]]
+}
+
+# ---- 3. Estimate every run ------------------------------------------------------
+# For each run: the cohort-by-year betas (for the plots) and one summary row.
+# A run that fails is recorded with its error, and the others still run.
+att_all <- list(); summ <- list(); raw_all <- list()
+for (nm in names(runs)) {
+  r  <- runs[[nm]]
+  t0 <- Sys.time()
+  res <- tryCatch({
+    d <- get_panel(r)
+    if (isTRUE(r$trim)) d <- trim_ps(d)
+    rw <- raw_trends(d, setting(r, "control_group", P$control_group)) |> mutate(run = nm)
+    cs <- cs_fit(thin(d), xf = setting(r, "xf", ~ 1),
+                 anticipation  = setting(r, "anticipation", P$anticipation),
+                 control_group = setting(r, "control_group", P$control_group),
+                 est_method    = setting(r, "est_method", "dr"))
+    es   <- aggte(cs, type = "dynamic", na.rm = TRUE)
+    gp   <- aggte(cs, type = "group",   na.rm = TRUE)
+    crit <- if (!is.null(cs$c) && is.finite(cs$c)) cs$c else 1.96
+    att  <- tibble(run = nm, cohort = cs$group, year = cs$t, att = cs$att, se = cs$se,
+                   lo = att - crit * se, hi = att + crit * se)
+    pre  <- filter(att, year < cohort, is.finite(se), se > 0)        # estimated pre-period betas
+    ok   <- es$egt %in% -5:-2 & is.finite(es$se.egt) & es$se.egt > 0  # base period excluded
+    list(att = att, raw = rw,
+         row = tibble(run = nm,
+                      treated_cells  = n_distinct(d$cell_id[d$cohort > 0]),
+                      control_cells  = n_distinct(d$cell_id[d$cohort == 0]),
+                      mean_pre_beta  = mean(es$att.egt[ok]),     # size of the pre-trend, e = -5..-2
+                      pre_betas_sig  = sum(pre$lo > 0 | pre$hi < 0),
+                      pre_betas_all  = nrow(pre),
+                      headline       = gp$overall.att,
+                      headline_se    = gp$overall.se,
+                      error          = NA_character_))
+  }, error = function(e) list(att = NULL, row = tibble(run = nm, error = conditionMessage(e))))
+  att_all[[nm]] <- res$att
+  raw_all[[nm]] <- res$raw
+  summ[[nm]]    <- res$row
+  message(sprintf("%-16s %s (%.1f min)", nm, if (is.na(res$row$error)) "done" else
+                    paste("FAILED:", res$row$error),
+                  as.numeric(difftime(Sys.time(), t0, units = "mins"))))
+}
+att_all <- bind_rows(att_all) |>
+  mutate(lab = paste("Cohort", cohort), period = ifelse(year < cohort, "Pre", "Post"),
+         run = factor(run, levels = names(runs)))
+summ <- bind_rows(summ)
+print(summ, width = Inf)
+write.csv(summ,    file.path(DIAG, "diag_summary.csv"), row.names = FALSE)
+write.csv(att_all, file.path(DIAG, "diag_attgt.csv"),   row.names = FALSE)
+
+# ---- 4. One figure per run: all cohorts, one panel each ---------------------------
+# Every run's figure uses the same y-range for a given cohort, so the
+# individual PNGs can be compared side by side by eye.
+lims  <- att_all |> group_by(lab) |>
+  summarise(ymin = min(lo, na.rm = TRUE), ymax = max(hi, na.rm = TRUE), .groups = "drop") |>
+  pivot_longer(c(ymin, ymax), values_to = "y")
+vline <- distinct(att_all, lab, cohort)
+
+plot_run <- function(d, title) {
+  ggplot(d, aes(year, att, colour = period)) +
+    geom_blank(data = lims, aes(x = 2001, y = y), inherit.aes = FALSE) +
+    geom_hline(yintercept = 0) +
+    geom_vline(data = vline, aes(xintercept = cohort - 0.5),
+               linetype = "dashed", colour = "grey40") +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.3, na.rm = TRUE) +
+    geom_point(size = 1.2) +
+    facet_wrap(~ lab, ncol = 3, scales = "free_y") +
+    scale_colour_manual(values = c(Pre = "grey35", Post = "red3")) +
+    labs(title = title, x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
+    theme_bw() + theme(legend.position = "bottom")
+}
+for (nm in levels(att_all$run)) {
+  d <- filter(att_all, run == nm)
+  if (nrow(d)) ggsave(file.path(DIAG, paste0("es_diag_", nm, ".png")),
+                      plot_run(d, paste("Diagnostics, run", nm)), width = 11, height = 9)
+}
+
+# ---- 4b. Raw trends for each run (companion to its event-study figure) ----------
+# Same layout as the raw-trends figure in 04: each cohort's mean cut share by
+# calendar year against the run's comparison group, dashed line where
+# treatment starts. Before the line the two series should move together.
+for (nm in names(raw_all)) {
+  rd <- raw_all[[nm]]
+  if (is.null(rd) || !nrow(rd)) next
+  p_rw <- ggplot(rd, aes(year, cut, colour = group)) +
+    geom_line() + geom_point(size = 0.8) +
+    geom_vline(aes(xintercept = cohort - 0.5), linetype = "dashed", colour = "grey40") +
+    facet_wrap(~ lab, ncol = 3) +
+    scale_colour_manual(values = c("Treated cohort" = "red3", "Never treated" = "forestgreen",
+                                   "Not yet treated" = "forestgreen")) +
+    labs(title = paste("Raw trends, run", nm),
+         subtitle = "Mean share of cell harvested, by cohort vs comparison group",
+         x = NULL, y = "Mean cut share", colour = NULL) +
+    theme_bw() + theme(legend.position = "bottom")
+  ggsave(file.path(DIAG, paste0("raw_trends_", nm, ".png")), p_rw, width = 11, height = 9)
+}
+
+# ---- 5. All runs overlaid: one panel per cohort, one colour per run ---------------
+# Read it cohort by cohort: does a run flatten that cohort's pre-period betas
+# compared with the baseline (black)?
+cols_run <- setNames(c("black", scales::hue_pal()(length(runs) - 1)), names(runs))
+p_all <- ggplot(att_all, aes(year, att, colour = run)) +
+  geom_hline(yintercept = 0) +
+  geom_vline(data = vline, aes(xintercept = cohort - 0.5),
+             linetype = "dashed", colour = "grey40") +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0, alpha = 0.35,
+                position = position_dodge(width = 0.8), na.rm = TRUE) +
+  geom_point(size = 1, position = position_dodge(width = 0.8)) +
+  facet_wrap(~ lab, ncol = 2, scales = "free_y") +
+  scale_colour_manual(values = cols_run) +
+  labs(title = "Pre-trend diagnostics: cohort event studies under each run",
+       subtitle = "Each run changes one setting from the baseline (black)",
+       x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
+  theme_bw() + theme(legend.position = "bottom") +
+  guides(colour = guide_legend(nrow = 2))
+ggsave(file.path(DIAG, "es_diag_all.png"), p_all, width = 14, height = 14)
+
+message("Diagnostics saved in ", DIAG)

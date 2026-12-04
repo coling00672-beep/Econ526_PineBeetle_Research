@@ -42,7 +42,30 @@ P <- list(
   # Keep only BEC zones holding at least this share of treated cells, so
   # controls come from the same forest types as treated cells. NA = off.
   zone_min_share = 0.01,
-  block_m    = 50000   # side of the cluster blocks, metres
+  block_m    = 50000,  # side of the cluster blocks, metres
+
+  # ---- Specification switches ------------------------------------------
+  # Defaults reproduce the current main specification. 03b_diagnostics.R
+  # changes them one at a time to see what drives the pre-trend; to adopt a
+  # change for the main results, set it here and rerun 03 -> 04 -> 05.
+  # "asymmetric": treated cells must stay below tau in 2001-05 (controls below
+  # tau * never_frac in every year). "symmetric": treated cells must also stay
+  # below tau * never_frac in 2001-05, so a clean pre-period means the same
+  # thing for both groups.
+  pre_rule      = "asymmetric",
+  # "cell": keep cells with some 2001-05 logging in the cell itself.
+  # "neighbourhood": keep cells with some 2001-05 logging within nbhd_km, which
+  # still screens out parks and unloggable forest without selecting on the
+  # cell's own pre-period outcome.
+  sample_rule   = "cell",
+  nbhd_km       = 5,
+  # Years before the recorded treatment year in which firms may already react.
+  # 1 is motivated by survey lag: aerial surveys record red trees, which turn
+  # red about a year after attack.
+  anticipation  = 0,
+  # "nevertreated" or "notyettreated" (cells infested later serve as controls
+  # until they are infested themselves).
+  control_group = "nevertreated"
 )
 YEARS <- 2001:2018
 PRE   <- 2001:2005
