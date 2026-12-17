@@ -58,12 +58,12 @@ P <- list(
   # "neighbourhood": keep cells with some 2001-05 logging within nbhd_km, which
   # still screens out parks and unloggable forest without selecting on the
   # cell's own pre-period outcome.
-  sample_rule   = "cell",
-  nbhd_km       = 5,
+  sample_rule   = "neighbourhood", #arguments: cell, neighbourhood
+  nbhd_km       = 2,
   # Years before the recorded treatment year in which firms may already react.
   # 1 is motivated by survey lag: aerial surveys record red trees, which turn
   # red about a year after attack.
-  anticipation  = 0,
+  anticipation  = 1,
   # "nevertreated" or "notyettreated" (cells infested later serve as controls
   # until they are infested themselves).
   control_group = "nevertreated"

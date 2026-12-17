@@ -36,12 +36,18 @@ runs <- list(
   "5a_pine_dr"      = list(xf = ~ pine01, est_method = "dr"),
   "5b_pine_reg"     = list(xf = ~ pine01, est_method = "reg"),
   "5c_pine_ipw"     = list(xf = ~ pine01, est_method = "ipw"),
-  "5d_pine_trimmed" = list(xf = ~ pine01, est_method = "dr", trim = TRUE)
+  "5d_pine_trimmed" = list(xf = ~ pine01, est_method = "dr", trim = TRUE),
+  # 2 km neighbourhood rule combined with 1, 2 and 3 years of anticipation.
+  # 1 year follows the aerial-survey recording lag (Wulder et al. 2006, 2009);
+  # 2 and 3 years test how much earlier firms responded.
+  "6a_nbhd2_ant1"   = list(sample_rule = "neighbourhood", nbhd_km = 2, anticipation = 1),
+  "6b_nbhd2_ant2"   = list(sample_rule = "neighbourhood", nbhd_km = 2, anticipation = 2),
+  "6c_nbhd2_ant3"   = list(sample_rule = "neighbourhood", nbhd_km = 2, anticipation = 3)
 )
 
 # Which runs to execute this time. NULL = all of them. Runs left out stay
 # defined above; their earlier results stay in their own dated folders.
-RUN_ONLY <- c("0_baseline", "2a_nbhd_2km", "2b_nbhd_5km", "2c_nbhd_10km")
+RUN_ONLY <- c("2a_nbhd_2km", "6a_nbhd2_ant1", "6b_nbhd2_ant2", "6c_nbhd2_ant3")
 if (!is.null(RUN_ONLY)) {
   stopifnot(all(RUN_ONLY %in% names(runs)))
   runs <- runs[RUN_ONLY]
@@ -113,7 +119,8 @@ for (nm in names(runs)) {
   res <- tryCatch({
     d <- get_panel(r)
     if (isTRUE(r$trim)) d <- trim_ps(d)
-    rw <- raw_trends(d, setting(r, "control_group", P$control_group)) |> mutate(run = nm)
+    k  <- setting(r, "anticipation", P$anticipation)   # years of anticipation in this run
+    rw <- raw_trends(d, setting(r, "control_group", P$control_group)) |> mutate(run = nm, ant = k)
     cs <- cs_fit(thin(d), xf = setting(r, "xf", ~ 1),
                  anticipation  = setting(r, "anticipation", P$anticipation),
                  control_group = setting(r, "control_group", P$control_group),
@@ -121,15 +128,19 @@ for (nm in names(runs)) {
     es   <- aggte(cs, type = "dynamic", na.rm = TRUE)
     gp   <- aggte(cs, type = "group",   na.rm = TRUE)
     crit <- if (!is.null(cs$c) && is.finite(cs$c)) cs$c else 1.96
-    att  <- tibble(run = nm, cohort = cs$group, year = cs$t, att = cs$att, se = cs$se,
+    att  <- tibble(run = nm, ant = k, cohort = cs$group, year = cs$t, att = cs$att, se = cs$se,
                    lo = att - crit * se, hi = att + crit * se)
-    pre  <- filter(att, year < cohort, is.finite(se), se > 0)        # estimated pre-period betas
-    ok   <- es$egt %in% -5:-2 & is.finite(es$se.egt) & es$se.egt > 0  # base period excluded
+    # Pre-period tests exclude the anticipation years (where effects are allowed)
+    # and the base year. The pre-trend measure averages the four event times just
+    # before the anticipation window: -5..-2 with no anticipation, shifted back by k.
+    pre  <- filter(att, year < cohort - k, is.finite(se), se > 0)
+    ok   <- es$egt %in% (-(k + 5)):(-(k + 2)) & is.finite(es$se.egt) & es$se.egt > 0
     list(att = att, raw = rw,
          row = tibble(run = nm,
                       treated_cells  = n_distinct(d$cell_id[d$cohort > 0]),
                       control_cells  = n_distinct(d$cell_id[d$cohort == 0]),
-                      mean_pre_beta  = mean(es$att.egt[ok]),     # size of the pre-trend, e = -5..-2
+                      anticipation   = k,
+                      mean_pre_beta  = mean(es$att.egt[ok]),     # size of the pre-trend (window above)
                       pre_betas_sig  = sum(pre$lo > 0 | pre$hi < 0),
                       pre_betas_all  = nrow(pre),
                       headline       = gp$overall.att,
@@ -144,7 +155,10 @@ for (nm in names(runs)) {
                   as.numeric(difftime(Sys.time(), t0, units = "mins"))))
 }
 att_all <- bind_rows(att_all) |>
-  mutate(lab = paste("Cohort", cohort), period = ifelse(year < cohort, "Pre", "Post"),
+  mutate(lab = paste("Cohort", cohort),
+         period = factor(ifelse(year < cohort - ant, "Pre",
+                         ifelse(year < cohort, "Anticipation", "Post")),
+                         levels = c("Pre", "Anticipation", "Post")),
          run = factor(run, levels = names(runs)))
 summ <- bind_rows(summ)
 print(summ, width = Inf)
@@ -168,7 +182,8 @@ plot_run <- function(d, title) {
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.3, na.rm = TRUE) +
     geom_point(size = 1.2) +
     facet_wrap(~ lab, ncol = 3, scales = "free_y") +
-    scale_colour_manual(values = c(Pre = "grey35", Post = "red3")) +
+    scale_colour_manual(values = c(Pre = "grey35", Anticipation = "darkorange", Post = "red3"),
+                        drop = FALSE) +
     labs(title = title, x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
     theme_bw() + theme(legend.position = "bottom")
 }
@@ -185,14 +200,18 @@ for (nm in levels(att_all$run)) {
 for (nm in names(raw_all)) {
   rd <- raw_all[[nm]]
   if (is.null(rd) || !nrow(rd)) next
+  ant_bar <- distinct(rd, lab, cohort, ant) |> filter(ant > 0)   # empty without anticipation
   p_rw <- ggplot(rd, aes(year, cut, colour = group)) +
+    geom_rect(data = ant_bar, aes(xmin = cohort - ant, xmax = cohort, ymin = -Inf, ymax = Inf),
+              inherit.aes = FALSE, fill = "grey60", alpha = 0.3) +
     geom_line() + geom_point(size = 0.8) +
     geom_vline(aes(xintercept = cohort - 0.5), linetype = "dashed", colour = "grey40") +
     facet_wrap(~ lab, ncol = 3) +
     scale_colour_manual(values = c("Treated cohort" = "red3", "Never treated" = "forestgreen",
                                    "Not yet treated" = "forestgreen")) +
     labs(title = paste("Raw trends, run", nm),
-         subtitle = "Mean share of cell harvested, by cohort vs comparison group",
+         subtitle = paste("Mean share of cell harvested, by cohort vs comparison group",
+                          if (nrow(ant_bar)) "| grey bar = anticipation window" else ""),
          x = NULL, y = "Mean cut share", colour = NULL) +
     theme_bw() + theme(legend.position = "bottom")
   ggsave(file.path(DIAG, paste0("raw_trends_", nm, ".png")), p_rw, width = 11, height = 9)
@@ -202,18 +221,19 @@ for (nm in names(raw_all)) {
 # Read it cohort by cohort: does a run flatten that cohort's pre-period betas
 # compared with the baseline (black)?
 cols_run <- setNames(c("black", scales::hue_pal()(length(runs) - 1)), names(runs))
-p_all <- ggplot(att_all, aes(year, att, colour = run)) +
+p_all <- ggplot(att_all, aes(year, att, colour = run, group = run)) +
   geom_hline(yintercept = 0) +
   geom_vline(data = vline, aes(xintercept = cohort - 0.5),
              linetype = "dashed", colour = "grey40") +
   geom_errorbar(aes(ymin = lo, ymax = hi), width = 0, alpha = 0.35,
                 position = position_dodge(width = 0.8), na.rm = TRUE) +
-  geom_point(size = 1, position = position_dodge(width = 0.8)) +
+  geom_point(aes(shape = period), size = 1.3, position = position_dodge(width = 0.8)) +
+  scale_shape_manual(values = c(Pre = 1, Anticipation = 17, Post = 16), drop = FALSE) +
   facet_wrap(~ lab, ncol = 2, scales = "free_y") +
   scale_colour_manual(values = cols_run) +
   labs(title = "Pre-trend diagnostics: cohort event studies under each run",
-       subtitle = "Each run changes one setting from the baseline (black)",
-       x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
+       subtitle = "First run listed (black) is the reference | open = pre, triangle = anticipation, filled = post",
+       x = NULL, y = "ATT(g, t), cut share", colour = NULL, shape = NULL) +
   theme_bw() + theme(legend.position = "bottom") +
   guides(colour = guide_legend(nrow = 2))
 ggsave(file.path(DIAG, "es_diag_all.png"), p_all, width = 14, height = 14)
