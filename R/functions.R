@@ -130,7 +130,9 @@ build_panel <- function(wide, tau = P$tau, burn_max = P$burn_max,
     rename(cut_share = cut, mpb_share = mpb, burn_share = burn, nbr_share = nbr) |>
     mutate(year = as.integer(year)) |>
     left_join(select(keep, cell_id, cohort, pine01, block, lon, lat), by = "cell_id") |>
-    mutate(treated   = as.integer(cohort > 0 & year >= cohort),
+    # TWFE dummy switches on P$anticipation years before the cohort year, matching
+    # cs_fit() and Sun-Abraham (firms react before the survey records the attack).
+    mutate(treated   = as.integer(cohort > 0 & year >= cohort - P$anticipation),
            cohort_sa = ifelse(cohort == 0, 10000L, cohort))   # fixest code for never-treated
   list(panel = panel, attrition = attrition, cells = keep)
 }

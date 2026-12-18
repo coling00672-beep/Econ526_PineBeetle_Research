@@ -68,4 +68,63 @@ plot(status, col = c("forestgreen", "red3"), axes = FALSE, box = FALSE,
      main = sprintf("Sample cells, tau = %.2f (%d control, %d treated)", P$tau,
                     sum(built$cells$cohort == 0), sum(built$cells$cohort > 0)))
 lines(outline, col = "black", lwd = 0.6)
+
+# Magnifier: a small circle near Charlotte Lake (Chilcotin), redrawn MAG$zoom
+# times larger over empty map space to the south-west, so readers can see the
+# individual 1 km x 1 km cells the analysis runs on. Placement was checked
+# against the main sample: the inset covers no sample cells. Main run only
+# (the test sheets do not reach Charlotte Lake).
+if (!TEST) {
+  MAG <- list(lonlat    = c(-125.32, 52.196),  # Charlotte Lake, BC Geographical Names
+              shift_km  = c(12, 0),            # nudge east so the circle holds sample cells
+              r_km      = 15,                  # radius of the small circle
+              zoom      = 10,                  # magnification
+              offset_km = c(-440, -260))       # inset centre relative to the small circle
+  lake <- crds(project(vect(matrix(MAG$lonlat, 1), crs = "EPSG:4326"), "EPSG:3005"))
+  cx <- lake[1, 1] + MAG$shift_km[1] * 1000
+  cy <- lake[1, 2] + MAG$shift_km[2] * 1000
+  r  <- MAG$r_km * 1000
+  R  <- r * MAG$zoom
+  ix <- cx + MAG$offset_km[1] * 1000
+  iy <- cy + MAG$offset_km[2] * 1000
+  circ <- function(x, y, rad) {
+    t <- seq(0, 2 * pi, length.out = 361)
+    cbind(x + rad * cos(t), y + rad * sin(t))
+  }
+  op <- par(xpd = NA)
+  lines(circ(cx, cy, r), lwd = 0.8)
+
+  # Connectors: the two outer tangent lines between the small and large circle
+  L  <- sqrt((ix - cx)^2 + (iy - cy)^2)
+  th <- atan2(iy - cy, ix - cx)
+  ph <- th + c(1, -1) * acos((R - r) / L)
+  segments(cx - r * cos(ph), cy - r * sin(ph), ix - R * cos(ph), iy - R * sin(ph), lwd = 0.8)
+
+  # Inset: blank disc, then every sample cell lying wholly inside the small
+  # circle, moved and scaled by zoom (base rect() avoids terra re-plotting quirks)
+  polygon(circ(ix, iy, R), col = "white", border = NA)
+  k   <- res(g)[1]
+  xy  <- xyFromCell(g, built$cells$cell_id)
+  dx  <- xy[, 1] - cx
+  dy  <- xy[, 2] - cy
+  inC <- (abs(dx) + k / 2)^2 + (abs(dy) + k / 2)^2 < r^2
+  ux  <- ix + dx[inC] * MAG$zoom
+  uy  <- iy + dy[inC] * MAG$zoom
+  h   <- k / 2 * MAG$zoom
+  rect(ux - h, uy - h, ux + h, uy + h, border = NA,
+       col = ifelse(built$cells$cohort[inC] > 0, "red3", "forestgreen"))
+
+  # Grid of the real 1 km cell edges, clipped to the inset circle
+  ex <- seq(xmin(g) + ceiling((cx - r - xmin(g)) / k) * k, cx + r, by = k)
+  ey <- seq(ymin(g) + ceiling((cy - r - ymin(g)) / k) * k, cy + r, by = k)
+  u  <- (ex - cx) * MAG$zoom; hh <- sqrt(pmax(R^2 - u^2, 0))
+  segments(ix + u, iy - hh, ix + u, iy + hh, col = "grey65", lwd = 0.25)
+  u  <- (ey - cy) * MAG$zoom; hh <- sqrt(pmax(R^2 - u^2, 0))
+  segments(ix - hh, iy + u, ix + hh, iy + u, col = "grey65", lwd = 0.25)
+
+  lines(circ(ix, iy, R), lwd = 1.2)
+  text(ix, iy - R, "Each square is one 1 km x 1 km cell",
+       pos = 1, cex = 0.7)
+  par(op)
+}
 dev.off()

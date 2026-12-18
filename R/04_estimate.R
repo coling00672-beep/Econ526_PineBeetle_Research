@@ -38,9 +38,13 @@ att1    <- aggte(cs1, type = "group",  na.rm = TRUE)
 simple0 <- aggte(cs0, type = "simple", na.rm = TRUE)
 
 # ---- 3. Sun-Abraham: the same idea as one regression, a second check --------
-sa0 <- feols(cut_share ~ sunab(cohort_sa, year) | cell_id + year,
+# With anticipation the last clean pre-period is -(1 + anticipation), so that
+# is the reference; event times in the anticipation window get their own
+# coefficients and stay out of the ATT (which averages event times >= 0).
+SA_REF <- -(1 + P$anticipation)
+sa0 <- feols(cut_share ~ sunab(cohort_sa, year, ref.p = SA_REF) | cell_id + year,
              data = panel, cluster = ~block)
-sa1 <- feols(cut_share ~ sunab(cohort_sa, year) + i(year, pine01, ref = 2005) |
+sa1 <- feols(cut_share ~ sunab(cohort_sa, year, ref.p = SA_REF) + i(year, pine01, ref = 2005) |
                cell_id + year, data = panel, cluster = ~block)
 png(file.path(DIR$fig, "es_sunab.png"), width = 1400, height = 800, res = 150)
 iplot(list(sa0, sa1), i.select = 1,   # plot the sunab terms, not pine x year
