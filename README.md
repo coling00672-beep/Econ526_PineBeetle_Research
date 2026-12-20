@@ -15,5 +15,5 @@ The code for this project can be found in the [R](./R/) folder. The code for thi
 - 03b_diagnostics.R and 03c_treat_dist were made for me to test out what is causing my pre-trends, and play around with some sampling rules. These two are not necessary to run with the others.
 All random steps (control thinning, bootstrap) use fixed seeds set in 00_setup.R and functions.R, so the scripts reproduce every reported number exactly.
 
-##AI Disclaimer
+## AI Disclaimer
 AI (Claude Opus 5.5) was used in the production and assistance of producing the code seen in this repository.
