@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.18)  19 DEC 2026 21:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.18)  19 DEC 2026 23:03
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -526,84 +526,6 @@ LaTeX Font Info:    Font shape `U/msb/m/n' will be
 (Font)              scaled to size 6.25204pt on input line 57.
  [1
 
-{c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map}{c:/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc}] [2]
-LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 99.
-LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 7.91925pt on input line 99.
-LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 99.
-LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 7.91925pt on input line 99.
-<../output/main/figures/sample_map.png, id=101, 578.16pt x 578.16pt>
-File: ../output/main/figures/sample_map.png Graphic file (type png)
-<use ../output/main/figures/sample_map.png>
-Package pdftex.def Info: ../output/main/figures/sample_map.png  used on input line 136.
-(pdftex.def)             Requested size: 399.29463pt x 311.51921pt.
-LaTeX Font Info:    Trying to load font information for U+fplmbb on input line 151.
- (c:/texlive/2026/texmf-dist/tex/latex/psnfss/ufplmbb.fd
-File: ufplmbb.fd 2003/10/30 Fontinst v1.914 font definitions for U/fplmbb.
-) [3] [4 <../output/main/figures/sample_map.png>] [5] [6]
-<../output/main/figures/paper/es_cs_pine.png, id=194, 469.755pt x 274.626pt>
-File: ../output/main/figures/paper/es_cs_pine.png Graphic file (type png)
-<use ../output/main/figures/paper/es_cs_pine.png>
-Package pdftex.def Info: ../output/main/figures/paper/es_cs_pine.png  used on input line 217.
-(pdftex.def)             Requested size: 422.77664pt x 247.1611pt.
- [7] [8 <../output/main/figures/paper/es_cs_pine.png>] [9]
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `cmtt' (encoding: T1).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
- (./claude_outline.bbl [10{c:/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc}]) [11] [12]
-<../output/main/figures/paper/raw_trends_by_cohort.png, id=263, 542.025pt x 578.16pt>
-File: ../output/main/figures/paper/raw_trends_by_cohort.png Graphic file (type png)
-<use ../output/main/figures/paper/raw_trends_by_cohort.png>
-Package pdftex.def Info: ../output/main/figures/paper/raw_trends_by_cohort.png  used on input line 380.
-(pdftex.def)             Requested size: 469.75502pt x 501.08958pt.
- [13]
-<../output/main/figures/paper/es_sunab.png, id=273, 469.755pt x 274.626pt>
-File: ../output/main/figures/paper/es_sunab.png Graphic file (type png)
-<use ../output/main/figures/paper/es_sunab.png>
-Package pdftex.def Info: ../output/main/figures/paper/es_sunab.png  used on input line 387.
-(pdftex.def)             Requested size: 422.77664pt x 247.1611pt.
- [14 <../output/main/figures/paper/raw_trends_by_cohort.png>]
-<../output/main/figures/paper/es_cs_uncond.png, id=280, 469.755pt x 274.626pt>
-File: ../output/main/figures/paper/es_cs_uncond.png Graphic file (type png)
-<use ../output/main/figures/paper/es_cs_uncond.png>
-Package pdftex.def Info: ../output/main/figures/paper/es_cs_uncond.png  used on input line 394.
-(pdftex.def)             Requested size: 422.77664pt x 247.1611pt.
-<../output/main/figures/paper/es_cs_by_cohort_uncond.png, id=283, 542.025pt x 578.16pt>
-File: ../output/main/figures/paper/es_cs_by_cohort_uncond.png Graphic file (type png)
-<use ../output/main/figures/paper/es_cs_by_cohort_uncond.png>
-Package pdftex.def Info: ../output/main/figures/paper/es_cs_by_cohort_uncond.png  used on input line 401.
-(pdftex.def)             Requested size: 469.75502pt x 501.08958pt.
- [15 <../output/main/figures/paper/es_sunab.png> <../output/main/figures/paper/es_cs_uncond.png>]
-<../output/main/figures/paper/es_cs_by_cohort_pine.png, id=292, 542.025pt x 578.16pt>
-File: ../output/main/figures/paper/es_cs_by_cohort_pine.png Graphic file (type png)
-<use ../output/main/figures/paper/es_cs_by_cohort_pine.png>
-Package pdftex.def Info: ../output/main/figures/paper/es_cs_by_cohort_pine.png  used on input line 408.
-(pdftex.def)             Requested size: 469.75502pt x 501.08958pt.
- [16 <../output/main/figures/paper/es_cs_by_cohort_uncond.png>] [17 <../output/main/figures/paper/es_cs_by_cohort_pine.png>] (./claude_outline.aux)
- ***********
-LaTeX2e <2026-11-01>
-L3 programming layer <2026-09-09>
- ***********
-Package rerunfilecheck Info: File `claude_outline.out' has not changed.
-(rerunfilecheck)             Checksum: CA8E71BD1CE939CF38C4A3DB979F1D90;684.
- ) 
-Here is how much of TeX's memory you used:
- 16155 strings out of 466968
- 251901 string characters out of 5407724
- 713936 words of memory out of 5000000
- 44608 multiletter control sequences out of 15000+600000
- 726585 words of font info for 644 fonts, out of 8000000 for 9000
- 1141 hyphenation exceptions out of 8191
- 74i,12n,79p,1142b,592s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmbb.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmr.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/mathpazo/fplmri.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sftt1000.pfb><c:/texlive/2026/texmf-dist/fonts/type1/public/cm-super/sftt1095.pfb><c:/texlive/2026/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb><c:/texlive/2026/texmf-dist/fonts/type1/urw/palatino/uplr8a.pfb><c:/texlive/2026/texmf-dist/fonts/type1/urw/palatino/uplri8a.pfb>
-Output written on claude_outline.pdf (17 pages, 583751 bytes).
-PDF statistics:
- 387 PDF objects out of 1000 (max. 8388607)
- 321 compressed objects within 4 object streams
- 86 named destinations out of 1000 (max. 500000)
- 118370 words of extra memory for PDF output out of 128383 (max. 10000000)
-
+{c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map
+!pdfTeX error: pdflatex.exe (file c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map): fflush() failed (Invalid argument)
+ ==> Fatal error occurred, no output PDF file produced!

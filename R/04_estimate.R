@@ -19,11 +19,11 @@ cs0 <- cs_fit(pt)                 # unconditional
 cs1 <- cs_fit(pt, ~ pine01)       # doubly robust, adjusted for 2001 pine share
 summary(cs0)                      # includes the pre-trend test p-value
 
-# "dynamic" = event-study plot; "group" = headline (cohort-size weights);
-# "simple" tilts to early cohorts (weights by post-years), so it is a check.
-# Full window: every event time the data allow, -17 (2018 cohort, 2001) to +12
-# (2006 cohort, 2018). The outer event times rest on one or two cohorts, so
-# expect wide bands there. E_WIN narrows the plot without touching anything else.
+# Aggregations: "dynamic" = event study; "group" = headline (cohort-size
+# weights); "simple" weights by post-treatment cell-years, which favours early
+# cohorts, and is reported as a check. E_WIN limits the event-time window of
+# the dynamic aggregation; default is the full range (-17 to +12), whose outer
+# event times rest on one or two cohorts.
 E_WIN <- c(-Inf, Inf)
 es0 <- agg_cs(cs0, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
 es1 <- agg_cs(cs1, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
@@ -37,7 +37,7 @@ att0    <- agg_cs(cs0, type = "group",  na.rm = TRUE)
 att1    <- agg_cs(cs1, type = "group",  na.rm = TRUE)
 simple0 <- agg_cs(cs0, type = "simple", na.rm = TRUE)
 
-# ---- 3. Sun-Abraham: the same idea as one regression, a second check --------
+# ---- 3. Sun-Abraham interaction-weighted estimator (comparison) -----------
 # With anticipation the last clean pre-period is -(1 + anticipation), so that
 # is the reference; event times in the anticipation window get their own
 # coefficients and stay out of the ATT (which averages event times >= 0).
@@ -68,7 +68,8 @@ saveRDS(list(twfe0 = twfe0, twfe1 = twfe1, cs0 = cs0, cs1 = cs1, es0 = es0, es1 
 
 # =====================================================================
 # 5. COHORT-LEVEL FIGURES
-# Uses the models estimated above; no new estimation.
+# Working versions from the models above (no new estimation); the figures
+# in the paper are redrawn by 06_figures.R.
 # =====================================================================
 
 # Cohort labels with cell counts, shared by both figures below
@@ -76,10 +77,8 @@ n_lab <- panel |> filter(cohort > 0) |> distinct(cell_id, cohort) |> count(cohor
   mutate(lab = sprintf("Cohort %d (%d cells)", cohort, n))
 
 # ---- 5a. Raw trends: average cut share by calendar year -----------------------
-# One panel per cohort: that cohort's cells against the never-treated controls,
-# dashed line where treatment starts. The direct visual check of parallel
-# trends: before the line the two series should move together (a constant gap
-# is fine; a changing gap is not).
+# One panel per cohort: mean cut share of the cohort's cells and of the
+# never-treated cells by calendar year; dashed line at the cohort year.
 never   <- panel |> filter(cohort == 0) |> group_by(year) |>
   summarise(cut = mean(cut_share), .groups = "drop")
 raw <- bind_rows(
@@ -98,10 +97,9 @@ p_raw <- ggplot(raw, aes(year, cut, colour = group)) +
 ggsave(file.path(DIR$fig, "raw_trends_by_cohort.png"), p_raw, width = 11, height = 9)
 
 # ---- 5b. Event study for each cohort (Callaway-Sant'Anna ATT(g,t)) -------------
-# Each point: cohort g's change in logging since g-1 minus the never-treated
-# cells' change over the same years. Points before the dashed line are that
-# cohort's own pre-trend test. Simultaneous 95% bands when did reports a
-# critical value, pointwise otherwise.
+# ATT(g, t): cohort g's change in logging relative to its base year, minus
+# the never-treated cells' change over the same years. Simultaneous 95% bands
+# when did reports a critical value, pointwise otherwise.
 cohort_tab <- function(cs) {
   crit <- if (!is.null(cs$c) && is.finite(cs$c)) cs$c else 1.96
   tibble(cohort = cs$group, year = cs$t, att = cs$att, se = cs$se) |>

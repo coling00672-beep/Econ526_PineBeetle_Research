@@ -4,10 +4,9 @@
 # each change ONE setting from the current main specification (run 0), and
 # saves them side by side so the runs can be compared.
 #
-# A decision tool, not part of the main chain (02 -> 03 -> 04 -> 05): it
-# overwrites nothing there and needs only the outputs of 02 and 03. Every
-# run of this script writes to its own dated folder, so earlier results are
-# kept. Expect it to take a while: one Callaway-Sant'Anna fit per run.
+# Used to choose the sample rules and anticipation; not part of the main
+# chain (02 -> 03 -> 04 -> 05) and overwrites none of its outputs. Each
+# execution writes to its own dated folder.
 # =====================================================================
 source("R/00_setup.R")
 library(did); library(ggplot2)
@@ -194,9 +193,8 @@ for (nm in levels(att_all$run)) {
 }
 
 # ---- 4b. Raw trends for each run (companion to its event-study figure) ----------
-# Same layout as the raw-trends figure in 04: each cohort's mean cut share by
-# calendar year against the run's comparison group, dashed line where
-# treatment starts. Before the line the two series should move together.
+# Each cohort's mean cut share by calendar year against the run's comparison
+# group; dashed line at the start of the cohort year.
 for (nm in names(raw_all)) {
   rd <- raw_all[[nm]]
   if (is.null(rd) || !nrow(rd)) next
@@ -218,8 +216,8 @@ for (nm in names(raw_all)) {
 }
 
 # ---- 5. All runs overlaid: one panel per cohort, one colour per run ---------------
-# Read it cohort by cohort: does a run flatten that cohort's pre-period betas
-# compared with the baseline (black)?
+# Pre-period estimates of every run side by side; the first run listed
+# (black) is the reference.
 cols_run <- setNames(c("black", scales::hue_pal()(length(runs) - 1)), names(runs))
 p_all <- ggplot(att_all, aes(year, att, colour = run, group = run)) +
   geom_hline(yintercept = 0) +

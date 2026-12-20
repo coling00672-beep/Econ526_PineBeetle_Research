@@ -1,8 +1,8 @@
 # =====================================================================
 # 05_robustness.R: sensitivity of the headline (tau, neighbourhood radius,
 # anticipation), Bacon decomposition, standard-error comparison (clustering vs
-# Conley), spillover term, far controls, HonestDiD bounds. Every result is written to output/.../tables.
-# Needs 03_clean.R and 04_estimate.R run first (panel and saved models).
+# Conley), spillover term, far controls, HonestDiD bounds. Results are written
+# to the tables folder. Requires the panel (03) and saved models (04).
 # =====================================================================
 source("R/00_setup.R")
 library(fixest); library(did); library(bacondecomp); library(HonestDiD)
@@ -10,10 +10,10 @@ wide  <- read_parquet(file.path(DIR$clean, "cells_wide.parquet"))
 panel <- read_parquet(file.path(DIR$clean, "panel_main.parquet"))
 m     <- readRDS(file.path(DIR$clean, "models_main.rds"))
 
-# Each section runs inside section(): an error prints a message and the script
-# moves on, so one failure in an unattended run does not lose what follows.
-# To rerun only some sections, set e.g. RUN_ONLY <- c("3", "5") before
-# source("R/05_robustness.R"); sections are matched on their leading number.
+# Each section runs inside section(): an error is reported and the script
+# continues with the next section. RUN_ONLY, if set before sourcing (e.g.
+# c("3", "5")), restricts the run to sections whose names start with those
+# numbers.
 if (!exists("RUN_ONLY")) RUN_ONLY <- NULL
 section <- function(name, expr) {
   if (!is.null(RUN_ONLY) && !any(startsWith(name, RUN_ONLY))) return(invisible(NULL))
@@ -64,7 +64,7 @@ section("1c. anticipation sensitivity", {
 })
 
 
-# ---- 2. Why TWFE can mislead: Goodman-Bacon on a random 3,000 cells ----------
+# ---- 2. Goodman-Bacon decomposition of TWFE (random 3,000 cells) -----------
 # Splits the TWFE coefficient into 2x2 comparisons; "Later vs Earlier Treated"
 # uses already-treated cells as controls (the problematic weight).
 set.seed(1)
@@ -74,8 +74,7 @@ section("2. Bacon decomposition", {
   bd <- bacon(cut_share ~ treated, data = as.data.frame(samp),
               id_var = "cell_id", time_var = "year")
   bw <- bd |> group_by(type) |>
-    # avg_est first: once summarise() creates the summed weight column, later
-    # expressions would see that single number instead of the per-row weights
+    # avg_est is computed before weight is replaced by its group sum
     summarise(avg_est = weighted.mean(estimate, weight), weight = sum(weight), .groups = "drop")
   print(bw)
   write.csv(bw, file.path(DIR$tab, "bacon_weights.csv"), row.names = FALSE)
@@ -146,9 +145,10 @@ section("3c. Spillover term (TWFE + pine)", {
 
 
 # ---- 4. Far controls: the headline estimator with nearby controls removed -------
-# If the estimate barely moves as the buffer grows, spillovers into controls are
-# not driving it. Treated cells are always kept; only controls are dropped.
-# Fewer controls -> less thinning, so small buffers keep as many as the run allows.
+# Tests for spillovers onto nearby controls: all treated cells are kept and
+# never-treated cells within the buffer of any infested cell are dropped.
+# Controls are thinned to at most 20,000 cells, so the 0 km row differs
+# slightly from the headline, which thins to 20%.
 section("4. Far controls", {
   dk  <- dist_to_infested(wide)
   far <- map_dfr(P$buffer_km, function(b) {
@@ -165,7 +165,7 @@ section("4. Far controls", {
 })
 
 
-# ---- 5. HonestDiD: how large a pre-trend violation could the result survive? ----
+# ---- 5. HonestDiD relative-magnitude bounds (Rambachan and Roth 2023) --------
 # Pine-adjusted CS event study (the headline model) on -5..+8 (the full window
 # gave uninformative bounds). With anticipation k the reference period is
 # -(1 + k), fixed at zero, so it is dropped. Pre-periods: before the reference.
@@ -173,7 +173,7 @@ section("4. Far controls", {
 # times 0..8, which matches the ATT. Mbar = 1 allows post-period violations as
 # large as the largest pre-period one. Grid in steps of 0.05 to locate the
 # breakdown value: the smallest Mbar whose interval contains zero. Covariance
-# from the influence functions (ignores block clustering; say so in the paper).
+# from the influence functions, which ignores block clustering.
 section("5. HonestDiD (pine-adjusted event study)", {
   ref  <- -(1 + P$anticipation)
   es   <- agg_cs(m$cs1, type = "dynamic", min_e = -5, max_e = 8, na.rm = TRUE)

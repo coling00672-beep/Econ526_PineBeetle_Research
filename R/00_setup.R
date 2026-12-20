@@ -1,9 +1,9 @@
 # =====================================================================
 # 00_setup.R: packages, folders, parameters, layer names.
-# Every other script starts with source("R/00_setup.R"). Run everything
-# from the project root (opening Econ526_Research_R.Rproj does this).
+# Sourced at the top of every other script; all paths are relative to the
+# project root.
 # =====================================================================
-# Windows reports a time-zone name R does not know; give it the standard one.
+# Explicit time zone: the Windows default name is not recognised by R.
 Sys.setenv(TZ = "America/Vancouver")
 
 suppressPackageStartupMessages({
@@ -14,15 +14,12 @@ suppressPackageStartupMessages({
   library(arrow)      # parquet files
 })
 
-# Test mode: four adjoining sheets around Prince George (093B, G, H, J), so the
-# whole pipeline runs end to end quickly. Its outputs go to separate folders,
-# so test files and real files never mix. Set FALSE for the real run, or TRUE
-# for the test run.
+# TEST = TRUE runs the pipeline on four adjoining map sheets around Prince
+# George, writing to separate test folders; FALSE runs the full province.
 TEST        <- FALSE
 TEST_SHEETS <- c("093B", "093G", "093H", "093J")
 
-# Every design choice lives here, so changing a threshold never means
-# editing code further down. Calibrate in 03_clean.R before treating as final.
+# Design parameters, read by every downstream script.
 P <- list(
   tau        = 0.10,   # IBM_mid share at which a cell counts as treated
   never_frac = 0.5,    # never-treated: peak share stays below tau * never_frac
@@ -37,22 +34,20 @@ P <- list(
   # over the previous two years, 18 km same year); 40 km is a deliberately wide
   # buffer aimed at salvage displacement, which no literature value pins down.
   buffer_km  = c(0, 6, 18, 40),
-  # Drop treatment cohorts with fewer cells than this (their estimates are
-  # noise and swamp the event-study plot). 0 = keep all.
+  # Minimum cohort size; smaller cohorts give unstable cohort-level
+  # estimates. 0 = keep all.
   min_cohort = 50,
   # Keep only BEC zones holding at least this share of treated cells, so
   # controls come from the same forest types as treated cells. NA = off.
   zone_min_share = 0.01,
   block_m    = 50000,  # side of the cluster blocks, metres
-  # Seed for the Callaway-Sant'Anna multiplier bootstrap. cs_fit() sets it before
-  # every fit, so each model's standard errors reproduce exactly on their own,
-  # whatever ran before them.
+  # Seed for the Callaway-Sant'Anna multiplier bootstrap, set inside cs_fit()
+  # and agg_cs() so standard errors reproduce regardless of run order.
   seed       = 526,
 
   # ---- Specification switches ------------------------------------------
-  # Defaults reproduce the current main specification. 03b_diagnostics.R
-  # changes them one at a time to see what drives the pre-trend; to adopt a
-  # change for the main results, set it here and rerun 03 -> 04 -> 05.
+  # Defaults give the main specification; 03b_diagnostics.R varies them one
+  # at a time.
   # "asymmetric": treated cells must stay below tau in 2001-05 (controls below
   # tau * never_frac in every year). "symmetric": treated cells must also stay
   # below tau * never_frac in 2001-05, so a clean pre-period means the same
@@ -62,7 +57,7 @@ P <- list(
   # "neighbourhood": keep cells with some 2001-05 logging within nbhd_km, which
   # still screens out parks and unloggable forest without selecting on the
   # cell's own pre-period outcome.
-  sample_rule   = "neighbourhood", #arguments: cell, neighbourhood
+  sample_rule   = "neighbourhood", # "cell" or "neighbourhood"
   nbhd_km       = 2,
   # Years before the recorded treatment year in which firms may already react.
   # 1 is motivated by survey lag: aerial surveys record red trees, which turn
@@ -115,17 +110,14 @@ VARS <- list(
                categorical = TRUE, timeless = TRUE)
 )
 
-# Zone codes are positions in the alphabetical list of BEC zone abbreviations
-# (rasterbc_src docs). Names are for reporting only; 03 prints the codes with
-# names so the mapping can be checked (SBS should hold the most treated cells,
-# CWH many coastal controls).
+# Zone codes index the alphabetical list of BEC zone abbreviations
+# (rasterbc_src documentation); names are used for reporting only.
 BEC_ZONES <- c("BAFA", "BG", "BWBS", "CDF", "CMA", "CWH", "ESSF", "ICH", "IDF",
                "IMA", "MH", "MS", "PP", "SBPS", "SBS", "SWB")
 
-# Check the names against the package's own listing, so a wrong name fails
-# here with a clear message instead of deep inside the import. The fire
-# layer's name is not documented: if "fire" is absent and the collection has
-# one layer, that one is used.
+# Validate layer names against the rasterbc catalogue before any import.
+# The fire layer's name is undocumented: if "fire" is absent and the
+# collection has a single layer, that layer is used.
 names_in <- function(co) {
   x <- listdata_bc(collection = co, verbose = 0)
   if (!is.data.frame(x)) x <- if (!is.null(x[[co]])) x[[co]] else x[[1]]

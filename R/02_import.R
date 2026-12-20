@@ -2,7 +2,7 @@
 # 02_import.R: 100 m map sheets -> one 1 km share raster per
 # variable-year -> one wide table (a row per cell, a column per
 # variable-year). Resumable: finished layers are skipped on re-run.
-# The full run (TEST <- FALSE) takes hours, mostly downloading.
+# The full provincial run takes several hours, mostly downloading.
 # =====================================================================
 source("R/00_setup.R")
 sheets <- if (TEST) TEST_SHEETS else findblocks_bc()   # the test four, or all 89
@@ -81,7 +81,7 @@ stack_of <- function(key, yrs = YEARS) {
   names(s) <- paste0(key, "_", yrs)
   s
 }
-nbr_file <- file.path(DIR$interim, sprintf("nbr_%dm.tif", P$nbr_m))   # radius in the name, same reason
+nbr_file <- file.path(DIR$interim, sprintf("nbr_%dm.tif", P$nbr_m))   # radius in the file name so a new radius rebuilds
 if (!file.exists(nbr_file)) {
   mpb <- stack_of("mpb")
   w   <- (focalMat(mpb, P$nbr_m, type = "circle") > 0) * 1

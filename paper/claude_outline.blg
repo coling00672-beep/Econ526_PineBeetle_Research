@@ -1,46 +1,46 @@
-This is BibTeX, Version 0.99e (TeX Live 2026)
+This is BibTeX, Version 0.99d (TeX Live 2022/dev/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: claude_outline.aux
 The style file: plainnat.bst
 Database file #1: references.bib
-You've used 23 entries,
+You've used 26 entries,
             2773 wiz_defined-function locations,
-            734 strings with 8689 characters,
-and the built_in function-call counts, 9939 in all, are:
-= -- 921
-> -- 532
-< -- 20
-+ -- 182
-- -- 159
-* -- 790
-:= -- 1560
-add.period$ -- 72
-call.type$ -- 23
-change.case$ -- 124
-chr.to.int$ -- 23
-cite$ -- 46
-duplicate$ -- 433
-empty$ -- 814
-format.name$ -- 202
-if$ -- 2047
+            767 strings with 9813 characters,
+and the built_in function-call counts, 12000 in all, are:
+= -- 1126
+> -- 651
+< -- 19
++ -- 221
+- -- 195
+* -- 1007
+:= -- 1869
+add.period$ -- 90
+call.type$ -- 26
+change.case$ -- 145
+chr.to.int$ -- 26
+cite$ -- 52
+duplicate$ -- 501
+empty$ -- 970
+format.name$ -- 243
+if$ -- 2475
 int.to.chr$ -- 1
 int.to.str$ -- 1
-missing$ -- 16
-newline$ -- 126
-num.names$ -- 92
-pop$ -- 210
+missing$ -- 20
+newline$ -- 150
+num.names$ -- 104
+pop$ -- 235
 preamble$ -- 1
-purify$ -- 99
+purify$ -- 117
 quote$ -- 0
-skip$ -- 339
+skip$ -- 391
 stack$ -- 0
-substring$ -- 421
-swap$ -- 21
-text.length$ -- 3
+substring$ -- 567
+swap$ -- 24
+text.length$ -- 2
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 253
+type$ -- 286
 warning$ -- 0
-while$ -- 99
+while$ -- 118
 width$ -- 0
-write$ -- 309
+write$ -- 367

@@ -1,7 +1,7 @@
 # =====================================================================
-# 04b_plots.R: cohort-level figures from the models saved by 04.
-# Runs in seconds: it reads saved results and re-estimates nothing.
-# Also called at the end of 04_estimate.R.
+# 04b_plots.R: earlier version of the cohort-level figures, drawn from the
+# models saved by 04 (no estimation). Superseded by section 5 of
+# 04_estimate.R and by 06_figures.R; kept for reference.
 # =====================================================================
 source("R/00_setup.R")
 library(did); library(ggplot2)
@@ -9,10 +9,8 @@ panel <- read_parquet(file.path(DIR$clean, "panel_main.parquet"))
 m     <- readRDS(file.path(DIR$clean, "models_main.rds"))
 
 # ---- 1. Raw trends: average cut share by calendar year -----------------------
-# One panel per cohort: that cohort's cells against the never-treated controls,
-# with a dashed line where treatment starts. This is the direct visual check of
-# parallel trends: before the line, the two series should move together (a
-# constant gap is fine; a changing gap is not).
+# One panel per cohort: mean cut share of the cohort's cells and of the
+# never-treated cells by calendar year; dashed line at the cohort year.
 never  <- panel |> filter(cohort == 0) |> group_by(year) |>
   summarise(cut = mean(cut_share), .groups = "drop")
 cohorts <- sort(unique(panel$cohort[panel$cohort > 0]))
@@ -35,10 +33,9 @@ p_raw <- ggplot(raw, aes(year, cut, colour = group)) +
 ggsave(file.path(DIR$fig, "raw_trends_by_cohort.png"), p_raw, width = 11, height = 9)
 
 # ---- 2. Event study for each cohort (Callaway-Sant'Anna ATT(g,t)) -------------
-# Each point: cohort g's change in logging since g-1, minus the never-treated
-# cells' change over the same years. Points before the dashed line are that
-# cohort's own pre-trend test. Bands are simultaneous 95% bands when did
-# reports a critical value, pointwise otherwise.
+# ATT(g, t): cohort g's change in logging relative to its base year, minus
+# the never-treated cells' change over the same years. Simultaneous 95% bands
+# when did reports a critical value, pointwise otherwise.
 cohort_es <- function(cs, title) {
   crit <- if (!is.null(cs$c) && is.finite(cs$c)) cs$c else 1.96
   d <- tibble(cohort = cs$group, year = cs$t, att = cs$att, se = cs$se) |>
@@ -61,7 +58,7 @@ ggsave(file.path(DIR$fig, "es_cs_by_cohort_pine.png"),
        cohort_es(m$cs1, "Callaway-Sant'Anna by cohort, pine-adjusted (doubly robust)"),
        width = 11, height = 9)
 
-# ---- 3. The aggregated event studies again, with titles that say what they are
+# ---- 3. Aggregated event studies (unadjusted and pine-adjusted)
 ggsave(file.path(DIR$fig, "es_cs_uncond.png"),
        ggdid(m$es0) + ggtitle("Callaway-Sant'Anna event study (all cohorts), unadjusted"),
        width = 7, height = 4)

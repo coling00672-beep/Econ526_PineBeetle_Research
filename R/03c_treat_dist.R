@@ -7,7 +7,7 @@ source("R/00_setup.R")
 library(ggplot2)
 panel <- read_parquet(file.path(DIR$clean, "panel_main.parquet"))
 
-PLOT_YEARS <- YEARS   # 2001-2018; narrow here (e.g. 2002:2018) if you want fewer plots
+PLOT_YEARS <- YEARS   # years plotted
 out_dir <- file.path(DIR$fig, "treat_dist")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -67,7 +67,7 @@ for (yr in PLOT_YEARS) {
 }
 
 # ---- 4. All years on one page -----------------------------------------------------
-# Free y-axes: counts differ a lot between years, and the shape is the point.
+# Free y-axes: counts differ widely across years; the figure compares shapes.
 lab <- setNames(sprintf("%d (%.0f%% zero)", summ$year, 100 * summ$share_zero), summ$year)
 p_all <- ggplot(pos, aes(mpb_share, fill = status)) + base_layers +
   facet_wrap(~ year, ncol = 3, scales = "free_y", labeller = as_labeller(lab)) +

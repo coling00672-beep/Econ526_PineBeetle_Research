@@ -1,5 +1,5 @@
 # =====================================================================
-# functions.R: helpers shared by 03-05. Sourced by 00_setup.R.
+# functions.R: helpers shared by 01-06. Sourced by 00_setup.R.
 # =====================================================================
 
 # rasterbc's own download links (frdr-dfdr.ca/repo/files/...) no longer connect
@@ -149,8 +149,8 @@ dist_to_infested <- function(wide, tau = P$tau) {
   tibble(cell_id = wide$cell_id, dist_km = values(d, mat = FALSE)[wide$cell_id] / 1000)
 }
 
-# att_gt slows down with millions of rows. Keep every treated cell and a random
-# share of never-treated cells; estimates stay valid, only less precise.
+# Random subsample of never-treated cells (all treated cells kept), for the
+# computational feasibility of att_gt; estimates stay unbiased, less precise.
 thin <- function(dat, frac = 0.2, seed = 1) {
   set.seed(seed)
   never <- dat |> filter(cohort == 0) |> distinct(cell_id) |> slice_sample(prop = frac)
@@ -163,9 +163,8 @@ thin <- function(dat, frac = 0.2, seed = 1) {
 # given; est_method can be "dr" (doubly robust), "reg" or "ipw".
 cs_fit <- function(dat, xf = ~ 1, y = "cut_share", anticipation = P$anticipation,
                    control_group = P$control_group, est_method = "dr") {
-  # Evaluate the data first: R evaluates arguments lazily, and a call such as
-  # cs_fit(thin(d)) would otherwise run thin() (which sets its own seed) after
-  # the line below and override it.
+  # force() evaluates the data argument (e.g. thin(d), which sets its own
+  # seed) before the bootstrap seed is set.
   force(dat)
   set.seed(P$seed)   # fixes the bootstrap draws inside att_gt
   did::att_gt(yname = y, tname = "year", idname = "cell_id", gname = "cohort",
@@ -176,10 +175,8 @@ cs_fit <- function(dat, xf = ~ 1, y = "cut_share", anticipation = P$anticipation
               clustervars = c("cell_id", "block"))   # must include idname
 }
 
-# aggte() with its own fixed bootstrap seed. aggte draws new random numbers for
-# its standard errors and bands, so without this the same estimate gets a
-# slightly different standard error depending on what ran before it. The model
-# is evaluated first (lazy arguments), then the seed is set.
+# aggte() with a fixed seed, so its bootstrap standard errors and bands do not
+# depend on what ran before it.
 agg_cs <- function(cs, ...) {
   force(cs)
   set.seed(P$seed)

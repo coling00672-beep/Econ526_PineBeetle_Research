@@ -1,6 +1,6 @@
 # =====================================================================
-# 01_pilot.R: inspect the raw layers on one map sheet before building
-# anything. Read the printed output; nothing here feeds later scripts.
+# 01_pilot.R: checks of the raw layers on one map sheet (grid, value
+# ranges, coding, sheet overlap, disk needs). No outputs are used downstream.
 # =====================================================================
 source("R/00_setup.R")
 
@@ -11,22 +11,22 @@ for (co in c("cutblocks", "fids", "nfdb", "pine")) {
 }
 
 # ---- 2. One central-interior sheet (093G, Prince George), 2008 -------
-# load_layer() (in functions.R) is the same reader 02_import.R uses.
+# load_layer() (functions.R) is the same reader used by 02_import.R.
 sheet <- "093G"
 pr <- list(cut  = load_layer(sheet, VARS$cut,  2008),
            mpb  = load_layer(sheet, VARS$mpb,  2008),
            burn = load_layer(sheet, VARS$burn, 2008),
            pine = load_layer(sheet, VARS$pine, 2001))
 
-# Same grid for every layer? Expect resolution 100, identical origins, EPSG 3005.
+# Grid check: 100 m resolution, common origin, EPSG:3005 (BC Albers).
 for (nm in names(pr)) {
   cat(nm, ": res", res(pr[[nm]])[1], "| origin", origin(pr[[nm]]),
       "| crs", crs(pr[[nm]], describe = TRUE)$code, "\n")
 }
-# Every layer should lie within [0, 1] with NA outside BC.
+# Value check: shares lie in [0, 1], NA outside BC.
 print(do.call(rbind, lapply(pr, global, fun = c("min", "max", "notNA"), na.rm = TRUE)))
 
-# Share of pixels at each value: IBM_mid should pile up at class midpoints.
+# IBM_mid values should concentrate at the severity-class midpoints.
 cat("\nMost common IBM_mid values (100 m):\n")
 fq <- freq(pr$mpb, digits = 3)
 print(head(fq[order(-fq$count), ], 10))
@@ -37,8 +37,8 @@ for (nm in names(pr)) plot(pr[[nm]], main = paste(nm, "sheet 093G"))
 dev.off()
 
 # ---- 3. Do neighbouring sheets overlap? ------------------------------
-# 02_import.R adds pixel sums and counts across sheets, so an overlap only
-# double-weights edge pixels. 0 means the sheets tile cleanly.
+# 02_import.R sums pixel values and counts across sheets, so overlapping
+# edges would be double-weighted; zero overlap means the sheets tile cleanly.
 nb <- load_layer("093H", VARS$cut, 2008)   # the sheet east of 093G
 tryCatch({
   ov   <- terra::intersect(ext(pr$cut), ext(nb))

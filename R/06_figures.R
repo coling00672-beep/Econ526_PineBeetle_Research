@@ -1,9 +1,8 @@
 # =====================================================================
 # 06_figures.R: redraws every paper figure in one uniform style.
-# No estimation: reads the panel and the models saved by 04_estimate.R.
+# No estimation: reads the panel (03) and the models saved by 04_estimate.R.
 # Writes to output/<run>/figures/paper/, leaving 04's figures untouched.
 # Every outcome is rescaled to percentage points (x 100) to match the tables.
-# Run from the project root after 04:  Rscript R/06_figures.R
 # =====================================================================
 source("R/00_setup.R")
 library(ggplot2); library(fixest)

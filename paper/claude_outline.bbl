@@ -1,4 +1,4 @@
-\begin{thebibliography}{23}
+\begin{thebibliography}{26}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -7,120 +7,188 @@
 
 \bibitem[Abbott et~al.(2009)Abbott, Stennes, and van Kooten]{abbott2009}
 Brant Abbott, Brad Stennes, and G.~Cornelis van Kooten.
-\newblock Mountain pine beetle, global markets, and the {British Columbia} forest economy.
-\newblock \emph{Canadian Journal of Forest Research}, 39:\penalty0 1313--1321, 2009.
+\newblock Mountain pine beetle, global markets, and the {British Columbia}
+  forest economy.
+\newblock \emph{Canadian Journal of Forest Research}, 39\penalty0 (7):\penalty0
+  1313--1321, 2009.
+\newblock \doi{10.1139/X09-049}.
 
-\bibitem[Aukema et~al.(2008)Aukema, Carroll, Zheng, Zhu, Raffa, Moore, Stahl, and Taylor]{aukema2008}
-Brian~H. Aukema, Allan~L. Carroll, Yu~Zheng, Jun Zhu, Kenneth~F. Raffa, R.~Dan Moore, Kim Stahl, and Stephen~W. Taylor.
-\newblock Movement of outbreak populations of mountain pine beetle: Influences of spatiotemporal patterns and climate.
-\newblock \emph{Ecography}, 31:\penalty0 348--358, 2008.
+\bibitem[Aukema et~al.(2008)Aukema, Carroll, Zheng, Zhu, Raffa, Moore,
+  St{\aa}hl, and Taylor]{aukema2008}
+Brian~H. Aukema, Allan~L. Carroll, Yanbing Zheng, Jun Zhu, Kenneth~F. Raffa,
+  R.~Dan Moore, Kerstin St{\aa}hl, and Stephen~W. Taylor.
+\newblock Movement of outbreak populations of mountain pine beetle: Influences
+  of spatiotemporal patterns and climate.
+\newblock \emph{Ecography}, 31\penalty0 (3):\penalty0 348--358, 2008.
+\newblock \doi{10.1111/j.0906-7590.2007.05453.x}.
 
 \bibitem[{BC Forest Practices Board}(2007)]{fpb2007}
 {BC Forest Practices Board}.
 \newblock Tree species harvested in areas affected by mountain pine beetles.
 \newblock Special Report FPB/SR/33, Forest Practices Board, 2007.
+\newblock November 2007.
 
 \bibitem[{BC Ministry of Forests}(2004)]{bulkley2004}
 {BC Ministry of Forests}.
-\newblock Bulkley timber supply area state of the forest report: Access indicator 1.
-\newblock Technical report, Skeena-Stikine Forest District, 2004.
-\newblock [TODO: confirm year].
+\newblock Bulkley timber supply area state of the forest report.
+\newblock Technical report, BC Ministry of Forests, Skeena-Stikine Forest
+  District, 2004.
+\newblock March 2004. Access Indicator 1: Access to Facilitate Natural Resource
+  Management/Extraction.
 
 \bibitem[Bester et~al.(2011)Bester, Conley, and Hansen]{bester2011}
 C.~Alan Bester, Timothy~G. Conley, and Christian~B. Hansen.
 \newblock Inference with dependent data using cluster covariance estimators.
-\newblock \emph{Journal of Econometrics}, 165\penalty0 (2):\penalty0 137--151, 2011.
+\newblock \emph{Journal of Econometrics}, 165\penalty0 (2):\penalty0 137--151,
+  2011.
+\newblock \doi{10.1016/j.jeconom.2011.01.007}.
+
+\bibitem[Bogle and van Kooten(2012)]{bogle2012}
+Tim Bogle and G.~Cornelis van Kooten.
+\newblock Why mountain pine beetle exacerbates a principal--agent relationship:
+  Exploring strategic policy responses to beetle attack in a mixed species
+  forest.
+\newblock \emph{Canadian Journal of Forest Research}, 42:\penalty0 621--630,
+  2012.
 
 \bibitem[Callaway and Sant'Anna(2021)]{callaway2021}
 Brantly Callaway and Pedro H.~C. Sant'Anna.
 \newblock Difference-in-differences with multiple time periods.
-\newblock \emph{Journal of Econometrics}, 225\penalty0 (2):\penalty0 200--230, 2021.
+\newblock \emph{Journal of Econometrics}, 225\penalty0 (2):\penalty0 200--230,
+  2021.
 
-\bibitem[Callaway et~al.(2024)Callaway, Goodman-Bacon, and Sant'Anna]{callaway2024}
+\bibitem[Callaway et~al.(2026)Callaway, Goodman-Bacon, and
+  Sant'Anna]{callaway2024}
 Brantly Callaway, Andrew Goodman-Bacon, and Pedro H.~C. Sant'Anna.
 \newblock Difference-in-differences with a continuous treatment.
-\newblock Working Paper 32117, National Bureau of Economic Research, 2024.
+\newblock \emph{American Economic Review}, 116\penalty0 (12):\penalty0
+  4437--4483, 2026.
+\newblock \doi{10.1257/aer.20240137}.
 
 \bibitem[Cameron and Miller(2015)]{cameron2015}
 A.~Colin Cameron and Douglas~L. Miller.
 \newblock A practitioner's guide to cluster-robust inference.
-\newblock \emph{Journal of Human Resources}, 50\penalty0 (2):\penalty0 317--372, 2015.
+\newblock \emph{Journal of Human Resources}, 50\penalty0 (2):\penalty0
+  317--372, 2015.
 
 \bibitem[Conley(1999)]{conley1999}
 Timothy~G. Conley.
 \newblock {GMM} estimation with cross sectional dependence.
-\newblock \emph{Journal of Econometrics}, 92\penalty0 (1):\penalty0 1--45, 1999.
+\newblock \emph{Journal of Econometrics}, 92\penalty0 (1):\penalty0 1--45,
+  1999.
+
+\bibitem[Corbett et~al.(2016)Corbett, Withey, Lantz, and Ochuodho]{corbett2016}
+L.~J. Corbett, P.~Withey, V.~A. Lantz, and T.~O. Ochuodho.
+\newblock The economic impact of the mountain pine beetle infestation in
+  {British Columbia}: Provincial estimates from a {CGE} analysis.
+\newblock \emph{Forestry}, 89\penalty0 (1):\penalty0 100--105, 2016.
+\newblock \doi{10.1093/forestry/cpv042}.
+
+\bibitem[Couture and Macdonald(2013)]{statcan2013}
+Lydia Couture and Ryan Macdonald.
+\newblock The great {U.S.} recession and {Canadian} forest products.
+\newblock Economic Insights 28 (Catalogue no. 11-626-X), Statistics Canada,
+  2013.
 
 \bibitem[Daw and Hatfield(2018)]{daw2018}
 Jamie~R. Daw and Laura~A. Hatfield.
-\newblock Matching and regression to the mean in difference-in-differences analysis.
-\newblock \emph{Health Services Research}, 53\penalty0 (6):\penalty0 4138--4156, 2018.
+\newblock Matching and regression to the mean in difference-in-differences
+  analysis.
+\newblock \emph{Health Services Research}, 53\penalty0 (6):\penalty0
+  4138--4156, 2018.
+\newblock \doi{10.1111/1475-6773.12993}.
 
-\bibitem[de~Chaisemartin and D'Haultf{\oe}uille(2024)]{dechaisemartin2024}
+\bibitem[de~Chaisemartin and D'Haultf{\oe}uille(2026)]{dechaisemartin2024}
 Cl{\'e}ment de~Chaisemartin and Xavier D'Haultf{\oe}uille.
-\newblock Difference-in-differences estimators of intertemporal treatment effects.
-\newblock \emph{Review of Economics and Statistics}, 2024.
-\newblock Forthcoming.
+\newblock Difference-in-differences estimators of intertemporal treatment
+  effects.
+\newblock \emph{Review of Economics and Statistics}, 108\penalty0 (4):\penalty0
+  863--880, 2026.
+\newblock \doi{10.1162/rest_a_01414}.
 
 \bibitem[Goodman-Bacon(2021)]{goodmanbacon2021}
 Andrew Goodman-Bacon.
 \newblock Difference-in-differences with variation in treatment timing.
-\newblock \emph{Journal of Econometrics}, 225\penalty0 (2):\penalty0 254--277, 2021.
+\newblock \emph{Journal of Econometrics}, 225\penalty0 (2):\penalty0 254--277,
+  2021.
 
 \bibitem[Koch and Lewis(2020)]{koch2020}
 Dean Koch and Mark~A. Lewis.
-\newblock Raster datasets relevant to mountain pine beetle outbreak ecology in the province of {British Columbia}.
+\newblock Raster datasets relevant to mountain pine beetle outbreak ecology in
+  the province of {British Columbia}.
 \newblock Federated Research Data Repository, 2020.
 
 \bibitem[{Natural Resources Canada}(n.d.)]{nrcan_mpb}
 {Natural Resources Canada}.
 \newblock Mountain pine beetle (factsheet).
-\newblock Canadian Forest Service, n.d.
+\newblock Canadian Forest Service, archived web page, n.d.
 \newblock [TODO: access date].
 
 \bibitem[Patriquin et~al.(2007)Patriquin, Wellstead, and White]{patriquin2007}
 Mike~N. Patriquin, Adam~M. Wellstead, and William~A. White.
-\newblock Beetles, trees, and people: Regional economic impact sensitivity and policy considerations related to the mountain pine beetle infestation in {British Columbia}, {Canada}.
-\newblock \emph{Forest Policy and Economics}, 9\penalty0 (8):\penalty0 938--946, 2007.
+\newblock Beetles, trees, and people: Regional economic impact sensitivity and
+  policy considerations related to the mountain pine beetle infestation in
+  {British Columbia}, {Canada}.
+\newblock \emph{Forest Policy and Economics}, 9\penalty0 (8):\penalty0
+  938--946, 2007.
 
-\bibitem[Pousette and Hawkins(2006)]{pousette2006}
-John Pousette and Chris Hawkins.
-\newblock An assessment of critical assumptions supporting the timber supply modelling for mountain-pine-beetle-induced allowable annual cut uplift in the {Prince George} timber supply area.
-\newblock \emph{BC Journal of Ecosystems and Management}, 7\penalty0 (2):\penalty0 93--104, 2006.
+\bibitem[Prestemon and Holmes(2000)]{prestemon2000}
+Jeffrey~P. Prestemon and Thomas~P. Holmes.
+\newblock Timber price dynamics following a natural catastrophe.
+\newblock \emph{American Journal of Agricultural Economics}, 82\penalty0
+  (1):\penalty0 145--160, 2000.
+\newblock \doi{10.1111/0002-9092.00012}.
 
 \bibitem[Rambachan and Roth(2023)]{rambachan2023}
 Ashesh Rambachan and Jonathan Roth.
 \newblock A more credible approach to parallel trends.
-\newblock \emph{Review of Economic Studies}, 90\penalty0 (5):\penalty0 2555--2591, 2023.
+\newblock \emph{Review of Economic Studies}, 90\penalty0 (5):\penalty0
+  2555--2591, 2023.
 
 \bibitem[Roth(2022)]{roth2022}
 Jonathan Roth.
-\newblock Pretest with caution: Event-study estimates after testing for parallel trends.
-\newblock \emph{American Economic Review: Insights}, 4\penalty0 (3):\penalty0 305--322, 2022.
+\newblock Pretest with caution: Event-study estimates after testing for
+  parallel trends.
+\newblock \emph{American Economic Review: Insights}, 4\penalty0 (3):\penalty0
+  305--322, 2022.
 
 \bibitem[Sant'Anna and Zhao(2020)]{santanna2020}
 Pedro H.~C. Sant'Anna and Jun Zhao.
 \newblock Doubly robust difference-in-differences estimators.
-\newblock \emph{Journal of Econometrics}, 219\penalty0 (1):\penalty0 101--122, 2020.
+\newblock \emph{Journal of Econometrics}, 219\penalty0 (1):\penalty0 101--122,
+  2020.
 
-\bibitem[{Statistics Canada}(2013)]{statcan2013}
-{Statistics Canada}.
-\newblock Economic insights no. 28 [todo: confirm title].
-\newblock Technical Report 11-626-X, Statistics Canada, 2013.
+\bibitem[Schwab et~al.(2009)Schwab, Maness, Bull, and Roberts]{schwab2009}
+Olaf Schwab, Thomas Maness, Gary Bull, and Don Roberts.
+\newblock Modeling the effect of changing market conditions on mountain pine
+  beetle salvage harvesting and structural changes in the {British Columbia}
+  forest products industry.
+\newblock \emph{Canadian Journal of Forest Research}, 39\penalty0
+  (10):\penalty0 1806--1820, 2009.
 
 \bibitem[Sun and Abraham(2021)]{sun2021}
 Liyang Sun and Sarah Abraham.
-\newblock Estimating dynamic treatment effects in event studies with heterogeneous treatment effects.
-\newblock \emph{Journal of Econometrics}, 225\penalty0 (2):\penalty0 175--199, 2021.
+\newblock Estimating dynamic treatment effects in event studies with
+  heterogeneous treatment effects.
+\newblock \emph{Journal of Econometrics}, 225\penalty0 (2):\penalty0 175--199,
+  2021.
 
-\bibitem[Westfall and Ebata(2019)]{westfall2019}
-Joan Westfall and Tim Ebata.
-\newblock Forest health aerial overview survey standards for {British Columbia}.
-\newblock Technical report, BC Ministry of Forests, 2019.
+\bibitem[Westfall et~al.(2019)Westfall, Ebata, and {HR GISolutions
+  Inc.}]{westfall2019}
+Joan Westfall, Tim Ebata, and {HR GISolutions Inc.}
+\newblock Forest health aerial overview survey standards for {British
+  Columbia}.
+\newblock Pest management report, BC Ministry of Forests, Lands, Natural
+  Resource Operations and Rural Development, Resource Practices Branch, 2019.
 
-\bibitem[Wulder et~al.(2009)Wulder, White, Grills, Nelson, Coops, and Ebata]{wulder2009}
-Michael~A. Wulder, Joanne~C. White, David Grills, Trisalyn Nelson, Nicholas~C. Coops, and Tim Ebata.
-\newblock Aerial overview survey of the mountain pine beetle epidemic in {British Columbia}: Communication of impacts.
-\newblock \emph{BC Journal of Ecosystems and Management}, 10\penalty0 (1):\penalty0 45--58, 2009.
+\bibitem[Wulder et~al.(2009)Wulder, White, Grills, Nelson, Coops, and
+  Ebata]{wulder2009}
+Michael~A. Wulder, Joanne~C. White, Danny Grills, Trisalyn Nelson, Nicholas~C.
+  Coops, and Tim Ebata.
+\newblock Aerial overview survey of the mountain pine beetle epidemic in
+  {British Columbia}: Communication of impacts.
+\newblock \emph{BC Journal of Ecosystems and Management}, 10\penalty0
+  (1):\penalty0 45--58, 2009.
+\newblock \doi{10.22230/jem.2009v10n1a410}.
 
 \end{thebibliography}

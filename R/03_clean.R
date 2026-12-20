@@ -4,9 +4,8 @@
 source("R/00_setup.R")
 wide <- read_parquet(file.path(DIR$clean, "cells_wide.parquet"))
 
-# ---- 1. Calibration: look at the distributions before fixing P ------------
-# tau should sit where infestation is clearly "real" yet leaves enough treated
-# cells per cohort; burn_max and cut_min likewise.
+# ---- 1. Calibration: distributions behind tau, burn_max and cut_min -------
+# Quantiles of peak infestation and of 2001-05 cutting and burning.
 qs <- c(0.5, 0.75, 0.9, 0.95, 0.99)
 print(rbind(
   peak_mpb  = quantile(rowMax(cols(wide, "mpb", YEARS)), qs, na.rm = TRUE),
@@ -29,10 +28,8 @@ built <- build_panel(wide)
 print(built$attrition)              # sample-construction table for the paper
 print(count(built$cells, cohort))   # cohort sizes; 0 = never treated
 
-# Overlap check for the pine-adjusted runs: the doubly robust estimator needs
-# controls across the range of pine shares that treated cells have. Treated
-# cells above the controls' maximum (or with far more of their mass up there)
-# have no comparable control, and did() warns "overlap condition violated".
+# Pine-share overlap between treated and control cells, required by the
+# doubly robust (pine-adjusted) estimator; did() warns when it fails.
 ov <- built$cells |>
   mutate(group = ifelse(cohort > 0, "treated", "control")) |>
   group_by(group) |>
