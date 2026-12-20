@@ -163,13 +163,27 @@ thin <- function(dat, frac = 0.2, seed = 1) {
 # given; est_method can be "dr" (doubly robust), "reg" or "ipw".
 cs_fit <- function(dat, xf = ~ 1, y = "cut_share", anticipation = P$anticipation,
                    control_group = P$control_group, est_method = "dr") {
-  set.seed(P$seed)   # fixes the bootstrap draws in att_gt and the aggte that follows
+  # Evaluate the data first: R evaluates arguments lazily, and a call such as
+  # cs_fit(thin(d)) would otherwise run thin() (which sets its own seed) after
+  # the line below and override it.
+  force(dat)
+  set.seed(P$seed)   # fixes the bootstrap draws inside att_gt
   did::att_gt(yname = y, tname = "year", idname = "cell_id", gname = "cohort",
               xformla = xf, data = as.data.frame(dat),
               control_group = control_group, anticipation = anticipation,
               est_method = est_method,
               base_period = "universal",
               clustervars = c("cell_id", "block"))   # must include idname
+}
+
+# aggte() with its own fixed bootstrap seed. aggte draws new random numbers for
+# its standard errors and bands, so without this the same estimate gets a
+# slightly different standard error depending on what ran before it. The model
+# is evaluated first (lazy arguments), then the seed is set.
+agg_cs <- function(cs, ...) {
+  force(cs)
+  set.seed(P$seed)
+  did::aggte(cs, ...)
 }
 
 # One overall Sun-Abraham effect and its standard error

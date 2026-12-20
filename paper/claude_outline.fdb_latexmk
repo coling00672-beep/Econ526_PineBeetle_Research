@@ -1,18 +1,21 @@
 # Fdb version 4
-["bibtex claude_outline"] 1797724113.70823 "claude_outline.aux" "claude_outline.bbl" "claude_outline" 1797724129.26728 0
+["bibtex claude_outline"] 1797741659.5439 "claude_outline.aux" "claude_outline.bbl" "claude_outline" 1797742035.7449 0
   "./references.bib" 1797724072 8845 ce6c00d8b9983891046c69e4d6964224 ""
   "c:/texlive/2026/texmf-dist/bibtex/bst/natbib/plainnat.bst" 1795026927 26816 ffe5423d2019860bad9f54bc402fac15 ""
-  "claude_outline.aux" 1797724124 8969 67a4a22b6e4c97ddb53901e81b38df5d "pdflatex"
+  "claude_outline.aux" 1797742030 12661 c53753a4a8f1122ed05a42add36d3a69 "pdflatex"
   (generated)
   "claude_outline.bbl"
   "claude_outline.blg"
   (rewritten before read)
-["pdflatex"] 1797724115.69072 "c:/Users/colin/Econ526_PineBeetle_Research_R/paper/claude_outline.tex" "claude_outline.pdf" "claude_outline" 1797724129.2694 0
-  "../output/main/figures/es_cs_pine.png" 1797573397 60429 33e1005388063e6ca185c2b769ce25aa ""
-  "../output/main/figures/es_sunab.png" 1797573452 16140 e371d4e44a0642f05880afe39ddaf81c ""
-  "../output/main/figures/raw_trends_by_cohort.png" 1797573680 488174 64cfa5fb79942f0f1d0326e98cc90e9f ""
+["pdflatex"] 1797742022.48597 "c:/Users/colin/Econ526_PineBeetle_Research_R/paper/claude_outline.tex" "claude_outline.pdf" "claude_outline" 1797742035.74805 0
+  "../output/main/figures/paper/es_cs_by_cohort_pine.png" 1797741631 83187 5c25ca7f5e957ef2416749e8de5ef003 ""
+  "../output/main/figures/paper/es_cs_by_cohort_uncond.png" 1797741623 83073 2bdd81e51061714dd18c96c280e7f940 ""
+  "../output/main/figures/paper/es_cs_pine.png" 1797741601 33393 6f43f55ec92797d7aa693a6acdc8fe09 ""
+  "../output/main/figures/paper/es_cs_uncond.png" 1797741602 33322 e129c89e6a3cfd3e16654c878ef9cf88 ""
+  "../output/main/figures/paper/es_sunab.png" 1797741609 33165 d4b2ebebaed955078c5daf127c8e02ae ""
+  "../output/main/figures/paper/raw_trends_by_cohort.png" 1797741617 104211 93378a0ca2c3250b2d9e4b91caef41b6 ""
   "../output/main/figures/sample_map.png" 1797573331 103965 25b9fad22af7757eafcfc3eca6da90fd ""
-  "c:/Users/colin/Econ526_PineBeetle_Research_R/paper/claude_outline.tex" 1797724072 31503 a604ae3f187f016d586304faeef358a8 ""
+  "c:/Users/colin/Econ526_PineBeetle_Research_R/paper/claude_outline.tex" 1797742020 34371 6706b7037b94a12b0aee5ee9e5ad25fa ""
   "c:/texlive/2026/texmf-dist/fonts/enc/dvips/base/8r.enc" 1795025133 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "c:/texlive/2026/texmf-dist/fonts/enc/dvips/cm-super/cm-super-t1.enc" 1795024895 2971 def0b6c1f0b107b3b936def894055589 ""
   "c:/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1795025467 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -142,10 +145,10 @@
   "c:/texlive/2026/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1795029038 5693474 4c1d9816284fc24525fa43784af7ce18 ""
   "c:/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1795029099 3666027 37d136136186fa39a222a92f3f676e88 ""
   "c:/texlive/2026/texmf.cnf" 1795029016 713 e69b156964470283e0530f5060668171 ""
-  "claude_outline.aux" 1797724124 8969 67a4a22b6e4c97ddb53901e81b38df5d "pdflatex"
-  "claude_outline.bbl" 1797724115 6503 d53e50645cba0f0876685bc74d1e9c8e "bibtex claude_outline"
-  "claude_outline.out" 1797724124 684 ca8e71bd1ce939cf38c4a3db979f1d90 "pdflatex"
-  "claude_outline.tex" 1797724072 31503 a604ae3f187f016d586304faeef358a8 ""
+  "claude_outline.aux" 1797742030 12661 c53753a4a8f1122ed05a42add36d3a69 "pdflatex"
+  "claude_outline.bbl" 1797741661 6503 d53e50645cba0f0876685bc74d1e9c8e "bibtex claude_outline"
+  "claude_outline.out" 1797742030 684 ca8e71bd1ce939cf38c4a3db979f1d90 "pdflatex"
+  "claude_outline.tex" 1797742020 34371 6706b7037b94a12b0aee5ee9e5ad25fa ""
   (generated)
   "claude_outline.aux"
   "claude_outline.fls"

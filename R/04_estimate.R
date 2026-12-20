@@ -25,17 +25,17 @@ summary(cs0)                      # includes the pre-trend test p-value
 # (2006 cohort, 2018). The outer event times rest on one or two cohorts, so
 # expect wide bands there. E_WIN narrows the plot without touching anything else.
 E_WIN <- c(-Inf, Inf)
-es0 <- aggte(cs0, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
-es1 <- aggte(cs1, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
+es0 <- agg_cs(cs0, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
+es1 <- agg_cs(cs1, type = "dynamic", min_e = E_WIN[1], max_e = E_WIN[2], na.rm = TRUE)
 ggsave(file.path(DIR$fig, "es_cs_uncond.png"),
        ggdid(es0) + ggtitle("Callaway-Sant'Anna event study (all cohorts), unadjusted"),
        width = 7, height = 4)
 ggsave(file.path(DIR$fig, "es_cs_pine.png"),
        ggdid(es1) + ggtitle("Callaway-Sant'Anna event study (all cohorts), pine-adjusted"),
        width = 7, height = 4)
-att0    <- aggte(cs0, type = "group",  na.rm = TRUE)
-att1    <- aggte(cs1, type = "group",  na.rm = TRUE)
-simple0 <- aggte(cs0, type = "simple", na.rm = TRUE)
+att0    <- agg_cs(cs0, type = "group",  na.rm = TRUE)
+att1    <- agg_cs(cs1, type = "group",  na.rm = TRUE)
+simple0 <- agg_cs(cs0, type = "simple", na.rm = TRUE)
 
 # ---- 3. Sun-Abraham: the same idea as one regression, a second check --------
 # With anticipation the last clean pre-period is -(1 + anticipation), so that

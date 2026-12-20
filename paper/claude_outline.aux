@@ -52,18 +52,18 @@
 \newlabel{sec:results}{{4}{6}{Results}{section.4}{}}
 \@writefile{toc}{\contentsline {paragraph}{Main estimates.}{6}{section*.13}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Dynamics.}{6}{section*.16}\protected@file@percent }
+\citation{fpb2007}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Effect of mountain pine beetle infestation on logging}}{7}{table.caption.15}\protected@file@percent }
 \newlabel{tab:main}{{2}{7}{Effect of mountain pine beetle infestation on logging}{table.caption.15}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Event study, Callaway--Sant'Anna, pine-adjusted (doubly robust). Coefficients are average effects by years since the cohort year, in shares of cell area harvested; event time $-2$ is the reference and $-1$ the anticipation year. Bars are 95\% simultaneous confidence bands. {\color  {notecol}[Regenerate without the embedded grey title and with a y-axis label.]}}}{7}{figure.caption.17}\protected@file@percent }
-\newlabel{fig:es}{{2}{7}{Event study, Callaway--Sant'Anna, pine-adjusted (doubly robust). Coefficients are average effects by years since the cohort year, in shares of cell area harvested; event time $-2$ is the reference and $-1$ the anticipation year. Bars are 95\% simultaneous confidence bands. \todo {Regenerate without the embedded grey title and with a y-axis label.}}{figure.caption.17}{}}
-\citation{fpb2007}
+\@writefile{toc}{\contentsline {paragraph}{Robustness.}{7}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Spillovers and displacement.}{7}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Spatial inference.}{7}{section*.20}\protected@file@percent }
 \citation{rambachan2023}
 \citation{aukema2008}
 \citation{statcan2013}
 \citation{callaway2024,dechaisemartin2024}
-\@writefile{toc}{\contentsline {paragraph}{Robustness.}{8}{section*.18}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Spillovers and displacement.}{8}{section*.19}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Spatial inference.}{8}{section*.20}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Event study, Callaway--Sant'Anna, pine-adjusted (doubly robust). Horizontal axis: years since the cohort year (event time $e$). Vertical axis: average effect of crossing the infestation threshold on the share of cell area harvested, in percentage points per year, aggregated over cohorts. Event time $-2$ is the reference period (fixed at zero; dashed line just after it) and $-1$ is the anticipation year. Bars are 95\% simultaneous confidence bands; event times far from zero rest on few cohorts.}}{8}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:es}{{2}{8}{Event study, Callaway--Sant'Anna, pine-adjusted (doubly robust). Horizontal axis: years since the cohort year (event time $e$). Vertical axis: average effect of crossing the infestation threshold on the share of cell area harvested, in percentage points per year, aggregated over cohorts. Event time $-2$ is the reference period (fixed at zero; dashed line just after it) and $-1$ is the anticipation year. Bars are 95\% simultaneous confidence bands; event times far from zero rest on few cohorts}{figure.caption.17}{}}
 \@writefile{toc}{\contentsline {paragraph}{Sensitivity to parallel trends.}{8}{section*.21}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Robustness and spillover checks}}{9}{table.caption.23}\protected@file@percent }
 \newlabel{tab:robust}{{3}{9}{Robustness and spillover checks}{table.caption.23}{}}
@@ -100,11 +100,20 @@
 \@writefile{toc}{\contentsline {section}{\numberline {A}Additional tables}{12}{appendix.A}\protected@file@percent }
 \@writefile{lot}{\contentsline {table}{\numberline {A1}{\ignorespaces Standard errors under different treatments of spatial correlation}}{12}{table.caption.27}\protected@file@percent }
 \newlabel{tab:se}{{A1}{12}{Standard errors under different treatments of spatial correlation}{table.caption.27}{}}
+\citation{goodmanbacon2021}
 \@writefile{lot}{\contentsline {table}{\numberline {A2}{\ignorespaces Sensitivity of the main estimate to violations of parallel trends}}{13}{table.caption.29}\protected@file@percent }
 \newlabel{tab:honest}{{A2}{13}{Sensitivity of the main estimate to violations of parallel trends}{table.caption.29}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {A3}{\ignorespaces Goodman-Bacon decomposition of the two-way fixed effects estimate}}{13}{table.caption.31}\protected@file@percent }
+\newlabel{tab:bacon}{{A3}{13}{Goodman-Bacon decomposition of the two-way fixed effects estimate}{table.caption.31}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {B}Additional figures}{14}{appendix.B}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {A1}{\ignorespaces Mean share of cell harvested by cohort (red) and for never-treated cells (green). Dashed lines mark the cohort year.}}{14}{figure.caption.30}\protected@file@percent }
-\newlabel{fig:raw}{{A1}{14}{Mean share of cell harvested by cohort (red) and for never-treated cells (green). Dashed lines mark the cohort year}{figure.caption.30}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {A2}{\ignorespaces Sun--Abraham event study, unconditional (black) and pine-adjusted (red). Reference period $-2$.}}{15}{figure.caption.31}\protected@file@percent }
-\newlabel{fig:sunab}{{A2}{15}{Sun--Abraham event study, unconditional (black) and pine-adjusted (red). Reference period $-2$}{figure.caption.31}{}}
-\gdef \@abspage@last{15}
+\@writefile{lof}{\contentsline {figure}{\numberline {A1}{\ignorespaces Raw trends by cohort. Horizontal axis: calendar year. Vertical axis: mean share of cell area harvested, in percent per year, for the cohort's cells (red) and for all never-treated cells (grey, the same series in every panel). The dashed line marks the start of the cohort year.}}{14}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:raw}{{A1}{14}{Raw trends by cohort. Horizontal axis: calendar year. Vertical axis: mean share of cell area harvested, in percent per year, for the cohort's cells (red) and for all never-treated cells (grey, the same series in every panel). The dashed line marks the start of the cohort year}{figure.caption.32}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {A2}{\ignorespaces Sun--Abraham event study, unadjusted (grey) and pine-adjusted (red). Horizontal axis: years since the cohort year (event time). Vertical axis: effect on the share of cell area harvested, in percentage points per year. Reference period $-2$, fixed at zero. Bars are pointwise 95\% confidence intervals from standard errors clustered on 50~km blocks.}}{15}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:sunab}{{A2}{15}{Sun--Abraham event study, unadjusted (grey) and pine-adjusted (red). Horizontal axis: years since the cohort year (event time). Vertical axis: effect on the share of cell area harvested, in percentage points per year. Reference period $-2$, fixed at zero. Bars are pointwise 95\% confidence intervals from standard errors clustered on 50~km blocks}{figure.caption.33}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {A3}{\ignorespaces Event study, Callaway--Sant'Anna, without pine adjustment. Axes, reference period and bands as in Figure~\ref {fig:es}.}}{15}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:es_uncond}{{A3}{15}{Event study, Callaway--Sant'Anna, without pine adjustment. Axes, reference period and bands as in Figure~\ref {fig:es}}{figure.caption.34}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {A4}{\ignorespaces Callaway--Sant'Anna estimates by cohort, without pine adjustment. Horizontal axis: calendar year. Vertical axis: ATT$(g,t)$, the effect on cohort $g$'s share of cell area harvested in year $t$, in percentage points per year, relative to the cohort's base year $g-2$. Grey: pre-treatment; orange: anticipation year $g-1$; red: from the cohort year on. The dashed line falls just after the base year. All panels share one vertical scale, so cohorts can be compared directly; the wide bands of the smallest cohorts (2011, 2013, 2014) reflect their few cells. Bars are 95\% simultaneous confidence bands.}}{16}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:cohort_uncond}{{A4}{16}{Callaway--Sant'Anna estimates by cohort, without pine adjustment. Horizontal axis: calendar year. Vertical axis: ATT$(g,t)$, the effect on cohort $g$'s share of cell area harvested in year $t$, in percentage points per year, relative to the cohort's base year $g-2$. Grey: pre-treatment; orange: anticipation year $g-1$; red: from the cohort year on. The dashed line falls just after the base year. All panels share one vertical scale, so cohorts can be compared directly; the wide bands of the smallest cohorts (2011, 2013, 2014) reflect their few cells. Bars are 95\% simultaneous confidence bands}{figure.caption.35}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {A5}{\ignorespaces Callaway--Sant'Anna estimates by cohort, pine-adjusted (doubly robust). Axes, colours and scale as in Figure~\ref {fig:cohort_uncond}.}}{17}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:cohort_pine}{{A5}{17}{Callaway--Sant'Anna estimates by cohort, pine-adjusted (doubly robust). Axes, colours and scale as in Figure~\ref {fig:cohort_uncond}}{figure.caption.36}{}}
+\gdef \@abspage@last{17}

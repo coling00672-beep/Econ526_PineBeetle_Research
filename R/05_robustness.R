@@ -26,7 +26,7 @@ section <- function(name, expr) {
 # failed run returns NA instead of stopping the loop it sits in.
 run_cs <- function(d, anticipation = P$anticipation) {
   r <- tryCatch({
-    a <- aggte(cs_fit(thin(d), ~ pine01, anticipation = anticipation),
+    a <- agg_cs(cs_fit(thin(d), ~ pine01, anticipation = anticipation),
                type = "group", na.rm = TRUE)
     c(a$overall.att, a$overall.se)
   }, error = function(e) { message("  run failed: ", conditionMessage(e)); c(NA_real_, NA_real_) })
@@ -122,7 +122,7 @@ section("3b. Headline (pine-adjusted CS) with 50 km vs 100 km blocks", {
   pt <- thin(left_join(panel, cell_b100, by = "cell_id"))
   fit_blocks <- function(bcol) {
     d <- pt; d$block <- d[[bcol]]          # cs_fit() clusters on "block"; it also sets P$seed
-    aggte(cs_fit(d, ~ pine01), type = "group", na.rm = TRUE)
+    agg_cs(cs_fit(d, ~ pine01), type = "group", na.rm = TRUE)
   }
   a50  <- fit_blocks("block")
   a100 <- fit_blocks("block100")
@@ -154,7 +154,7 @@ section("4. Far controls", {
   far <- map_dfr(P$buffer_km, function(b) {
     d <- panel |> left_join(dk, by = "cell_id") |> filter(cohort > 0 | dist_km >= b)
     n_ctrl <- n_distinct(d$cell_id[d$cohort == 0])
-    a <- tryCatch(aggte(cs_fit(thin(d, frac = min(1, 20000 / n_ctrl)), ~ pine01),
+    a <- tryCatch(agg_cs(cs_fit(thin(d, frac = min(1, 20000 / n_ctrl)), ~ pine01),
                         type = "group", na.rm = TRUE), error = function(e) NULL)
     tibble(buffer_km = b, controls = n_ctrl,
            est = if (is.null(a)) NA_real_ else a$overall.att,
@@ -176,7 +176,7 @@ section("4. Far controls", {
 # from the influence functions (ignores block clustering; say so in the paper).
 section("5. HonestDiD (pine-adjusted event study)", {
   ref  <- -(1 + P$anticipation)
-  es   <- aggte(m$cs1, type = "dynamic", min_e = -5, max_e = 8, na.rm = TRUE)
+  es   <- agg_cs(m$cs1, type = "dynamic", min_e = -5, max_e = 8, na.rm = TRUE)
   keep <- es$egt != ref
   e    <- es$egt[keep]
   infl <- es$inf.function$dynamic.inf.func.e[, keep, drop = FALSE]
