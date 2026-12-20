@@ -1,0 +1,421 @@
+ % =====================================================================
+% Final paper. Compile from the paper/ folder of the project:
+%   latexmk -pdf main.tex   (or pdflatex, bibtex, pdflatex, pdflatex)
+% Figures are read from ../output/main/figures/, so the paper always
+% shows the latest pipeline output.
+% Set \shownotesfalse below to hide remaining [placeholders] for the final PDF.
+% =====================================================================
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[sc]{mathpazo}\linespread{1.05}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}\onehalfspacing
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{../output/main/figures/}}
+\usepackage{booktabs,threeparttable,multirow,array}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period}
+\usepackage[authoryear,round]{natbib}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+
+% ---- Drafting notes: set \shownotesfalse to remove them all ----------------
+\newif\ifshownotes \shownotestrue
+\definecolor{notecol}{HTML}{8A3B12}
+\definecolor{notebg}{HTML}{FBF3EC}
+\ifshownotes
+  \newsavebox{\notesbox}
+  \newenvironment{draftnote}{\par\medskip\noindent\begin{lrbox}{\notesbox}%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\small\color{notecol}\textbf{Draft note.~}}%
+    {\end{minipage}\end{lrbox}\fcolorbox{notecol}{notebg}{\usebox{\notesbox}}\par\medskip}
+  \newcommand{\todo}[1]{{\color{notecol}[#1]}}
+\else
+  \usepackage{comment}\excludecomment{draftnote}
+  \newcommand{\todo}[1]{}
+\fi
+
+\newcommand{\sym}[1]{\ensuremath{^{#1}}}
+
+\title{Salvage or Retreat? Mountain Pine Beetle Infestation\\and Logging in British Columbia}
+\author{Colin Ingraham \thanks{Masters of Arts in Economics, University of British Columbia. Code and replication instructions: \url{https://github.com/coling00672-beep/Econ526_PineBeetle_Research}.}}
+\date{December 2026}
+
+
+\begin{document}
+\maketitle
+
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+% Introduction text from claude_outline.tex (the raw text had placeholders here:
+% "Motivation / Lit review here and stuff / And research question").
+The mountain pine beetle (\emph{Dendroctonus ponderosae}) outbreak in British Columbia's interior is the largest ever recorded and by 2012 had killed about 53\% of the province's retail pine \citep{nrcan_mpb}. Because dead pine loses value within a few years, the province prioritised salvage, raising the interior allowable cut limit by 36\% and directing loggers to harvest more pine \citep{fpb2007}. How much logging actually came from the pine beetle infestation, and at the expense of which forests, matters for timber supply and for salvage policy.
+
+Comparing infested and uninfested stands does not answer this. Pine beetles attacks mature pine that licensees would target anyway; infestation arrives in different years, which biases standard two-way fixed effects \citep{goodmanbacon2021}. Also, salvage could potentially draw harvesting away from nearby healthy stands, so uninfested neighbours are not untouched or less impacted than if there were no nearby infestations.
+
+This paper will aim to examine the effect of mountain pine beetles on tiber harvest in British Columbia using a difference-in-differences design that compares infested stands with never-infested stands, while controlling for the share of pine in each stand.
+
+% =====================================================================
+\section{Data}
+\label{sec:data}
+
+\paragraph{Source and Variables.} All the data used for this project was compiled by \citet{koch2020} and hosted on the Federated Research Data Repository.\footnote{Infestation data originally came from the Forest Insect and Disease Survey, 2001--2019, from the BC Ministry of Forests \citep{bcfids}. Harvest data originally came from ``Harvested areas of BC -- consolidated cutblocks'', produced by the Ministry of Forests, Lands, Natural Resource Operations and Rural Development \citep{bccutblocks}. The fire perimeter data comes from the Canadian National Fire Database from 2001-2018 from Natural Resource Canada \citep{cnfdb2019}. Pine share data comes from the kNN forest-attribute model of \citet{beaudoin2014,beaudoin2018} for 2001.} Layers contain geographic raster data on 100x100m pixels of British Columbia. The outcome variable is the share of a pixel that has been harvested in a given year.
+
+The treatment variable is the share of pine trees killed by pine beetles in a given cell. The BC Ariel Overview Survey recorded newly killed trees from pine beetle activity by outlining polygons of newly red pines. Pine beetles attack in the summer and it takes until the next summer (when the AOS happens) for the killed pines to appear red \citep{wulder2006,wulder2009}. This introduced a one year lag on identification.
+
+These polygons are drawn as severity classes, determined by the estimated share of trees killed that year, as a flow variable \citep{westfall2019}. So a cell's value decreasing corresponds to depletion of pine trees in the cell, not forest recovery. Severity classes correspond to an approximate percentage range of killed trees. The midpoint of that range is given as a pixels killed share. Pixels that split polygons take the average of the midpoints of the severity classes they belong to.
+
+This project also uses the share of pine trees in a cell (constructed from dataset layers, available on the github), the share of a pixel that is in a fire perimeter and the BC biogeoclimatic (BEC) zones of the pixels.
+
+100x100m pixels were aggregated to 1x1km cells to create a less granular geometry that would be processed more easily on local computers. 100 million pixels were shrunk to approximately 1 million cells. Severity polygons also tended to be larger than 1x1km so aggregating didn't lose information as much as it just decreased resolution. Upon aggregation, cells inherited the average of all the continuous variables of theory 100 pixels (or less pixels for coastal and border cells). BEC zones are categorical, so the mode of the 100 pixels determined the BEC zone of their aggregate cell.
+
+The rasterbc R package by Dean Koch was used to read and aggregate the data from \citet{koch2020}.
+
+\paragraph{Treatment.} Treatment is defined as the first time a cells pine beetle kill share passes the threshold $\tau=0.10$. A given cell belongs to cohort $g$ if it passes this threshold for the first time in year $g \geq 2006$. Never-treated controls are cells that never exceed $\tau/2=0.05$ in the 2001-2018 period. Cells between $\tau/2$ and $\tau$ are dropped from the sample to mitigate control contamination. Using a cell with a beetle kill share of 0.09 as a control for a cell treated cell with a beetle kill share of 0.10 would skew the potential effect downwards. As a note, cells with 0.05 are valid controls here, so the estimated observed effect may be more conservative and weighted downwards. $\tau=0.05$ and $\tau=0.25$ are reported as robustness checks.
+
+\paragraph{Sampling.} Table~\ref{tab:sample} lists the sampling rules applied and how they shrink the sample of 1x1km cells. Cells that received treatment in 2001-2005 were dropped to preserve a clean pre-treatment period and observe potential pretrends. Cells were dropped if they were outside of a 2km radius of any cells that had had logging activity (a positive value of harvest). This harvesting rule was imposed so that protected lands, unforested areas, and other unloggable areas were not in my sample. To observe the effect of bine beetle activity on logging, I need to use a sample that has the possibility of infestation, and of being logged. This rule accomplishes that by also keeping cells around logging tracks, which is a definition of ``accessibility'' used by the Forestry Ministry \citep{bulkley2004}. Robustness checks are reported for 5km and 10km with this rule.
+
+Cells are dropped if they have more than 5\% of their area burned in the 2001-2005 period, as this affects the amount of trees left in a cell for beetles to attack \todo{5\% needs a source}. Removal due to forest fires only happens in this 2001-2005 period because burn rates after that could be affected by the pine beetle activity starting in 2006. Dead pines are fuel for forest fires and could exacerbate a fire. This inclusion of forest fires means the estimand becomes the total effect that beetle infestation has on logging activity.
+
+2015-2018 cohorts are dropped for two main reasons: they have small post treatment periods, and each cohort has less than 50 treated cells, which is expected as the Mountain Pine Beetle infestation diminished through the late 2010s and 20s. With this added restriction the cohorts become 2006-2014.
+
+The last sampling rule included pertains to BEC zones. All cells in a BEC zone are dropped if said zone contains less than 1\% of the treated cells in the sample. This is to keep from controlling on regions that are not prone to pine beetle attacks. In practice, this resulted in the removal of the coastal regions CWH, MH, and CDF, which aligns with the goal of this sampling rule, as these regions are sparse in pine share and hold less than 1\% of treated cells.
+
+Any cell with an empty value for any of the variables of interest are also dropped.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Sample construction and pre-period characteristics}
+\label{tab:sample}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\emph{Panel A. Sample rules, applied in order}} \\
+\midrule
+ & Cells remaining & Removed by rule \\
+\cmidrule(l){2-3}
+All 1~km cells in British Columbia & 1,001,029 & -- \\
+Not infested 2001--05 (share $<\tau$) & 934,722 & 66,307 \\
+Logging within 2~km in 2001--05 & 177,669 & 757,053 \\
+2001--05 burned share $<0.05$ & 175,578 & 2,091 \\
+2001 pine share observed & 174,541 & 1,037 \\
+Controls below $\tau/2$ in every year & 157,635 & 16,906 \\
+Cohorts with at least 50 cells & 157,544 & 91 \\
+Zones holding $\geq$1\% of treated cells & 112,919 & 44,625 \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Panel B. Final sample}} \\
+\midrule
+Treated cells (cohorts 2006--2014) & 30,802 & \\
+Never-treated cells & 82,117 & \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Panel C. Pre-period means}} \\
+\midrule
+ & Treated & Never treated \\
+\cmidrule(l){2-3}
+Cut share, 2001--05 (\% of cell per year) & 0.78 & 0.79 \\
+Pine share, 2001: median & 0.31 & 0.10 \\
+Pine share, 2001: 90th percentile & 0.61 & 0.35 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \emph{Notes:} Cells are 1~km $\times$ 1~km. $\tau = 0.10$ is the infestation share that defines treatment. Cohort sizes: 2006: 10,723; 2007: 8,617; 2008: 2,291; 2009: 4,336; 2010: 2,941; 2011: 1,053; 2012: 471; 2013: 300; 2014: 70.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth,trim=48 86 14 89,clip]{sample_map.png}
+\caption{Sample cells. Red: treated (cross the 10\% infestation threshold in 2006--2014). Green: never treated (below 5\% in every year). The inset magnifies a 30~km-wide area tenfold; each square is one 1~km cell.}
+\label{fig:map}
+\end{figure}
+
+% =====================================================================
+\section{Methods}
+\label{sec:methods}
+
+\paragraph{TWFE (Baseline).} Let $Y_{it}$ be the share of cell $i$ harvested in year $t$, $D_{it}$ an indicator equal to one from the year cell $i$ is treated (one year before its cohort year; see the recording lag below), and $p_i$ its 2001 pine share. The baseline regression is
+\begin{equation}
+Y_{it} = \alpha_i + \lambda_t + \beta D_{it} + \varepsilon_{it},
+\label{eq:twfe}
+\end{equation}
+with cell effects $\alpha_i$ and year effects $\lambda_t$; the pine-adjusted version adds $\theta_t\, p_i$, a separate pine slope in each year. This regression averages every two-group comparison in the data, including comparisons that use already-treated cells as controls. As effects change over time post-treatment, $\beta$ can become biased \citep{goodmanbacon2021}. It is therefore reported only as a benchmark.
+
+\paragraph{Callaway-Sant'Ana Estimator.} Let $G_i$ be cell $i$'s cohort. The target is the average effect on treated cells, built from cohort-and-year effects
+\begin{equation}
+ATT(g,t) = \mathbb{E}\left[Y_{t}(g) - Y_{t}(\infty) \mid G = g\right],
+\label{eq:attgt}
+\end{equation}
+where $Y_t(\infty)$ is the outcome had the cell never been infested. Identification requires that, absent infestation, treated cohorts' logging would have evolved in parallel with never-treated cells' logging, that outcomes do not respond earlier than allowed, and that infestation in one cell does not change logging in control cells (no interference assumption). Following \citet{callaway2021}, each $ATT(g,t)$ is estimated as a separate difference-in-differences comparing cohort $g$ using only never-treated cells, relative to a base year before treatment:
+\begin{equation}
+\widehat{ATT}(g,t) = \left(\bar Y_{g,t} - \bar Y_{g,\,g-1-\delta}\right) - \left(\bar Y_{\infty,t} - \bar Y_{\infty,\,g-1-\delta}\right),
+\label{eq:cs}
+\end{equation}
+where $\delta$ is the number of anticipation years. The headline aggregates the $ATT(g,t)$ by cohort and then across cohorts in proportion to cohort size; the event study aggregates them by years since treatment $e = t-g$. The pine-adjusted version is doubly robust \citep{santanna2020}: it combines a model of the outcome trend with a propensity score, both in 2001 pine share, and remains consistent if either is correctly specified. Interaction weighed estimators were used as a regression based check \citet{sun2021}.
+
+\paragraph{Recording lag.} The AOS mapped trees killed by pine beetles in the past year, and beetle-killed pine turns red about a year after attack \citep{westfall2019,wulder2009}. This introduced a one year recording lag on attacks, and therefore cohorts. To account for this $\delta = 1$ was set as the main specification, which moved the base year to $g-2$. Robustness checks were also reported for $\delta = 2$ and $\delta = 3$.
+
+\paragraph{Pine Share Adjustment.} Mountain Pine Beetles target pine trees and as seen in Panel C of Table~\ref{tab:sample}, treated cells hold roughly three times the pine share of controls (Table~\ref{tab:sample}). Every model is run unconditionally and adjusted for 2001 pine share. Pine share is used as a regression control $\text{pine} \times \text{years}$ in the TWFE and Sun-Abraham estimators, while in the Callaway-Sant'Ana estimator, pine share is used to build a doubly robust estimate. Both versions were specified before the data was run, so that selection wasn't made after the fact and couldn't distort inference \citep{roth2022}.
+
+\paragraph{Inference.} Nearby cells share climate and environmental conditions, and share access to the same logging roads. Their errors should not be treated as independent. Errors were clustered within 50x50km clusters, such that any cell within a cluster can be correlated with another, but clusters are treated as independent of each other. While it is the case that on the border of two clusters, adjacent cells are considered independent of each other, this doesn't have a significant effect on errors \citep{bester2011}. 50km was chosen as the cluster size because it is safely larger than the 18km outbreak synchrony range of mountain pine beetles found by \citet{aukema2008}, while still allowing for enough independent blocks (246) for reliable cluster-robust inference \citep{bester2011,cameron2015}. This choice is compared with unclustered errors, 100km clustering and \citet{conley1999} errors at 30km, 50km, and 100km cutoffs in the appendix.
+
+For the Callaway--Sant'Anna estimates, standard errors and simultaneous confidence bands come from the package's multiplier bootstrap, clustered on the same 50 km blocks.
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:main} reports the average effect of a cell crossing the pine beetle kill share threshold on tree harvesting in a cell. The main estimate, doubly robust Callaway-Sant'Anna estimate (6) using pine share to estimate the propensity score, is 0.596 (s.e.\ 0.146) percentage points of cell area harvested per year. With a pre-treatment of 0.69 for treated cells, this is an 86\% increase in harvesting in cells that meet the treatment threshold. Without the doubly robust pine adjustment (5), the estimate is almost identical at 0.585, but with half the standard error (s.e.\ 0.077). As seen in Panel C of Table~\ref{tab:sample}, the pine shares of treated and control cells have little overlap at high pine shares, so adjusting for pine causes the interval to widen, making the estimate (6) less precise than (5), while they are both still significant at $p<0.01$.
+
+The TWFE and Sun-Abraham estimates fall between 0.541 and 0.661, with the higher estimates coming from the TWFE estimates. A \citet{goodmanbacon2021} decomposition of the TWFE estimate on a random sample of 3,000 cells puts 95\% of its weights on clean, never treated controls, and 5\% that uses already-treated cells as controls. This has a smaller but positive estimate, so negative weighting does not drive the TWFE result as seen in Appendix Table~\ref{tab:bacon}.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Effect of mountain pine beetle infestation on logging}
+\label{tab:main}
+\small
+\begin{tabular}{@{}l*{6}{c}@{}}
+\toprule
+ & \multicolumn{2}{c}{TWFE} & \multicolumn{2}{c}{Sun--Abraham} & \multicolumn{2}{c}{Callaway--Sant'Anna} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ & (1) & (2) & (3) & (4) & (5) & (6) \\
+\midrule
+Infested ($\geq$10\% killed) & 0.661\sym{***} & 0.599\sym{***} & 0.596\sym{***} & 0.541\sym{***} & 0.585\sym{***} & 0.596\sym{***} \\
+ & (0.070) & (0.058) & (0.076) & (0.072) & (0.077) & (0.143) \\
+\addlinespace
+Pine adjustment & No & Yes & No & Yes & No & Yes \\
+Cell and year effects & Yes & Yes & Yes & Yes & -- & -- \\
+Comparison group & All untreated & All untreated & Never & Never & Never & Never \\
+Anticipation (years) & 1 & 1 & 1 & 1 & 1 & 1 \\
+\addlinespace
+Treated cells & 30,802 & 30,802 & 30,802 & 30,802 & 30,802 & 30,802 \\
+Control cells & 82,117 & 82,117 & 82,117 & 82,117 & 16,423\tnote{a} & 16,423\tnote{a} \\
+Cell-years & 2,032,542 & 2,032,542 & 2,032,542 & 2,032,542 & 850,050 & 850,050 \\
+Pre-treatment mean & 0.69 & 0.69 & 0.69 & 0.69 & 0.69 & 0.69 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \emph{Notes:} Outcome is the share of the cell harvested per year, in percentage points. TWFE: two-way fixed effects with the treatment indicator switched on one year before the cohort year. Sun--Abraham: interaction-weighted estimator, reference period $-2$, ATT averaged over event times $\geq 0$. Callaway--Sant'Anna: group-aggregated ATT, base period $g-2$; column (6) is doubly robust in 2001 pine share. Pine adjustment in columns (2) and (4): pine share $\times$ year. Pre-treatment mean: treated cells at $g-2$. Column (6) is the main specification. Standard errors clustered on 50~km blocks (Callaway--Sant'Anna: multiplier bootstrap clustered on cell and block). The simple (unweighted) Callaway--Sant'Anna aggregation gives 0.607 (0.083). Callaway--Sant'Anna standard errors use 1,000 bootstrap draws with a fixed seed.
+\item[a] Random 20\% of never-treated cells; all treated cells kept.
+\item \sym{*} $p<0.10$, \sym{**} $p<0.05$, \sym{***} $p<0.01$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+Figure~\ref{fig:es} shows the pine adjusted Callaway-Sant'Anna event study of cohorts normalized over treatment year. All the pre-treatment years contain zero in their confidence band implying the pretrends are consistent with parallel trends. There is also a positive, but insignificant anticipation year coefficient of 0.29 (s.e.\ 0.12). The effect fades to zero by year 12, consistent with infested stands being cleared and not re-harvested within the study period. Pine beetles leave when there is no food left, so because of how the treatment is defined, beetles can leave in years after treatment and reduce there effect. This could also be happening because once a stand is harvested, it cannot be harvested again in within the time period of the study, so tree depletion is expected to cause these effects to return to zero some years post treatment.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{paper/es_cs_pine.png}
+\caption{Event study, Callaway--Sant'Anna, pine-adjusted (doubly robust). Horizontal axis: years since the cohort year (event time $e$). Vertical axis: average effect of crossing the infestation threshold on the share of cell area harvested, in percentage points per year, aggregated over cohorts. Event time $-2$ is the reference period (fixed at zero; dashed line just after it) and $-1$ is the anticipation year. Bars are 95\% simultaneous confidence bands; event times far from zero rest on few cohorts.}
+\label{fig:es}
+\end{figure}
+
+\paragraph{Robustness.} Table~\ref{tab:robust} shows the pine doubly robust Callaway-Sant'Anna with each specified change being made one at a time. The estimate rises with the treatment threshold $\tau$, identifying a positive treatment gradient. The estimate decreases as the harvesting access rule radii increases, but remains significant. More years of anticipation also causes the estimate to increase. Panel D is checking the impact of another sampling rule, where controls must be a certain distance away from its nearest treated cell. Estimates drop but maintain significance until the 18km requirement.
+
+Panel E is checking the relevance of spillover in treatment by performing a TWFE regression of
+\begin{equation}
+Y_{it} = \alpha_i + \lambda_t + \beta D_{it} + \gamma S_{it} + \theta_t\, p_i + \varepsilon_{it},
+\label{eq:spill}
+\end{equation}
+where $\beta$ is the effect of a cells own infestation on its logging, and $\gamma$ is accounting for the infestation share of neighbours within an 18km radius of the cell. Panel E shows $\beta=0.619$ still significant at the 1\% level and $\gamma=-0.972$ negative and significant at the 10\% level. This suggests that there is some logging displacement as a result of infestation in nearby cells. Harvesting decreases in nearby controls and moves to infested cells to do salvage logging \citep{fpb2007}. This does violate the no interference assumption made above that treatment does not affect the outcome variable of control cells.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Robustness and spillover checks}
+\label{tab:robust}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Estimate & Treated cells & Control cells \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Panel A. Infestation threshold $\tau$}} \\
+\quad 5\% & 0.342\sym{***} (0.077) & 35,838 & 65,734 \\
+\quad 10\% (main) & 0.596\sym{***} (0.143) & 30,802 & 82,117 \\
+\quad 25\% & 0.877\sym{***} (0.183) & 14,484 & 105,557 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{Panel B. Access radius for the logging screen}} \\
+\quad 2 km (main) & 0.596\sym{***} (0.143) & 30,802 & 82,117 \\
+\quad 5 km & 0.365\sym{***} (0.102) & 55,182 & 164,563 \\
+\quad 10 km & 0.353\sym{***} (0.074) & 71,571 & 234,078 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{Panel C. Anticipation (years)}} \\
+\quad 1 (main) & 0.596\sym{***} (0.143) & 30,802 & 82,117 \\
+\quad 2 & 0.665\sym{***} (0.139) & 30,802 & 82,117 \\
+\quad 3 & 0.990\sym{***} (0.211) & 30,802 & 82,117 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{Panel D. Controls at least $b$ km from any infested cell}} \\
+\quad 0 km (all controls) & 0.598\sym{***} (0.134) & 30,802 & 82,117 \\
+\quad 6 km & 0.391\sym{***} (0.112) & 30,802 & 26,182 \\
+\quad 18 km & 0.064\phantom{\sym{***}} (0.246) & 30,802 & 9,181 \\
+\quad 40 km & \multicolumn{1}{c}{too few controls} & 30,802 & 3,256 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{Panel E. Spillover term (TWFE)}} \\
+\quad Infested, with neighbour term (TWFE + pine) & 0.619\sym{***} (0.062) & 30,802 & 82,117 \\
+\quad Neighbour infestation share, 18 km & $-$0.972\sym{*}\phantom{\sym{**}} (0.504) & 30,802 & 82,117 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \emph{Notes:} Panels A--D: Callaway--Sant'Anna group ATT, pine-adjusted, changing one choice at a time from the main specification; never-treated controls thinned to 20\% (panel D: to at most 20,000). Panel D: distance to the nearest cell whose infestation ever reaches $\tau$. Panel E: two-way fixed effects; the spillover regression adds pine share $\times$ year, as in Table~\ref{tab:main} column (2); the neighbour term is the mean infestation share within 18~km \citep{aukema2008}. Panels A--C: rows at the main values reproduce Table~\ref{tab:main} column (6); the 0~km row of Panel D differs slightly because its controls are thinned to 20,000 cells rather than 20\%. Coefficients in percentage points of cell area harvested per year; standard errors in parentheses. \sym{*} $p<0.10$, \sym{**} $p<0.05$, \sym{***} $p<0.01$.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\paragraph{Spatial Inference.} For the headline estimate, clustering errors on 50 km or 100 km blocks gives t-statistics of 4.2 and 5.2 respectively. Conley errors are not available for the Callaway--Sant'Anna estimator; for the TWFE estimate, the full range of methods (no clustering, 50 and 100 km blocks, Conley errors with 30--100 km cutoffs) leaves it significant at the 1\% level even under the method giving the largest standard errors (Appendix Table~\ref{tab:se}).
+
+\paragraph{Sensitivity to Parallel Trends.} Following \citet{rambachan2023} and using their HonestDiD R package, post-treatment variation from the parallel trends assumption were checked up to $\bar{M}$ times the largest pre-treatment departure. The average effect over normalized event times 0-8 had 95\% confidence intervals that excluded 0 up to $\bar{M}=0.15$. The breaking point was found to be at $\bar{M}=0.20$, which can be seen in Appendix Table~\ref{tab:honest}. The largest departure is in event period -4 to -3, with a change of 0.33 percentage points. The HonestDiD results then suggest that significance of results are lost if there is an unobserved drift of approximately 0.06 percentage points per year after treatment.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+Mountain pine beetle infestation sharply increased logging in affected forests. Crossing the 10\% kill share threshold raised the share of a cell harvested by 0.596 percentage points per year, and the effect continued for roughly 10 years before dropping to zero. The estimated effect is similar across the different estimators used and across a variety of reasonable choices of threshold, access rules, anticipation, and inference do not depend on how spatial correlation is modelled.
+
+In the interpretation of the estimate, it's important to note that nearby uninfested forest appears to have been logged less because we see the estimates fall when controls close to the outbreak are excluded, and nearby infestation lowers a given cell's harvest. Part of the effect is therefore that harvest moved into stands that had just been infested and killed, consistent with the province's salvage priority. Also, the headline should be read as an upper bound on the net change in provincial logging. Furthermore, the result requires parallel trends to hold closely, and loses significance if post-treatment drift exceeds about a fifth of the largest pre-treatment departure, Which is approximately 0.06 percentage points per year.
+
+\paragraph{Limitations.} As a result of the aggregation of pixels into 1km cells, cells with different area shares in severity can be equally considered treated. For example, a cell, will half its pixels at moderate severity and the other half unaffected would meet the treatment threshold tau>= 0.10. However, a cell with 15\% of its pixels as very severe, and the rest unaffected would also meet the treatment threshold. Severity classes would have to be considered and preserved separately in analysis to eliminate this consideration.
+
+\paragraph{Code availability.} All code for this project is reproducible and held at \url{https://github.com/coling00672-beep/Econ526_PineBeetle_Research}
+
+\paragraph{AI Disclosure.} Claude Opus 5.5 was used in the writing of the code for this research project.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% =====================================================================
+\appendix
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}
+\section{Additional tables}
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Standard errors under different treatments of spatial correlation}
+\label{tab:se}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Standard errors & Clusters & s.e. & $t$ & Relative to main \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Panel A. TWFE, random sample of 3,000 cells (estimate: 0.741)}} \\
+\quad No clustering (heteroskedasticity-robust) & -- & 0.091 & 8.1 & 0.85 \\
+\quad Clustered, 50~km blocks (main) & 221 & 0.107 & 6.9 & 1.00 \\
+\quad Clustered, 100~km blocks & 73 & 0.112 & 6.6 & 1.05 \\
+\quad Conley, 30~km cutoff & -- & 0.116 & 6.4 & 1.08 \\
+\quad Conley, 50~km cutoff & -- & 0.134 & 5.5 & 1.25 \\
+\quad Conley, 100~km cutoff & -- & 0.158 & 4.7 & 1.47 \\
+\addlinespace
+\multicolumn{5}{@{}l}{\emph{Panel B. Main estimate: pine-adjusted Callaway--Sant'Anna (estimate: 0.596)}} \\
+\quad Clustered, 50~km blocks (main) & 239 & 0.143 & 4.2 & 1.00 \\
+\quad Clustered, 100~km blocks & 74 & 0.115 & 5.2 & 0.80 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \emph{Notes:} Estimates and standard errors in percentage points of cell area harvested per year. Within each panel the estimate is fixed and only the standard error changes. Panel A: two-way fixed effects with cell and year effects on a random sample of 3,000 cells (seed 1), which keeps the Conley computation feasible; Conley errors let error correlation between cells decline with distance up to the cutoff \citep{conley1999}. Panel B: Callaway--Sant'Anna estimates are refitted with each cluster variable on the same thinned sample and bootstrap seed; Conley errors are not available for this estimator. With fewer clusters, cluster-robust standard errors are themselves less precise, so the smaller 100~km value in Panel B should not be read as more accurate.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Sensitivity of the main estimate to violations of parallel trends}
+\label{tab:honest}
+\small
+\begin{tabular}{@{}ccc@{}}
+\toprule
+$\bar M$ & 95\% interval & Includes zero \\
+\midrule
+0 (parallel trends) & [0.511, 0.871] & No \\
+0.05 & [0.413, 0.946] & No \\
+0.10 & [0.274, 1.067] & No \\
+0.15 & [0.123, 1.214] & No \\
+0.20 & [$-$0.031, 1.365] & Yes \\
+0.25 & [$-$0.193, 1.523] & Yes \\
+0.30 & [$-$0.355, 1.681] & Yes \\
+0.40 & [$-$0.678, 1.835] & Yes \\
+0.50 & [$-$1.005, 1.835] & Yes \\
+1.00 & [$-$1.835, 1.835]\tnote{a} & Yes \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \emph{Notes:} Relative-magnitudes bounds of \citet{rambachan2023} for the average effect over event times 0--8 of the pine-adjusted Callaway--Sant'Anna event study (window $-5$ to $+8$), in percentage points of cell area harvested per year. $\bar M$ bounds post-treatment departures from parallel trends as a multiple of the largest pre-treatment departure. Event time $-2$ is the reference period; event time $-1$ (anticipation) is treated as post-treatment. Covariance from the influence functions, which ignores block clustering. The grid was computed in steps of 0.05 up to 1; intermediate rows are omitted where the pattern is monotone.
+\item[a] Interval reaches the edge of the search grid from $\bar M = 0.80$; uninformative.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{threeparttable}
+\caption{Goodman-Bacon decomposition of the two-way fixed effects estimate}
+\label{tab:bacon}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Comparison & Weight & Average estimate (pp) \\
+\midrule
+Treated vs.\ never treated & 0.931 & 0.748 \\
+Earlier vs.\ later treated\tnote{a} & 0.022 & 1.055 \\
+Later vs.\ earlier treated\tnote{b} & 0.048 & 0.461 \\
+\midrule
+TWFE estimate (weighted sum) & 1.000 & 0.741 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}[flushleft]\footnotesize
+\item \emph{Notes:} Decomposition of the two-way fixed effects estimate \citep{goodmanbacon2021} on a random sample of 3,000 cells (the sample of Table~\ref{tab:se}, Panel A), in percentage points of cell area harvested per year. Weights sum to one.
+\item[a] Later-treated cells serve as not-yet-treated controls: a clean comparison.
+\item[b] Already-treated cells serve as controls: the comparison that can bias two-way fixed effects when effects change over time.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\section{Additional figures}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{paper/raw_trends_by_cohort.png}
+\caption{Raw trends by cohort. Horizontal axis: calendar year. Vertical axis: mean share of cell area harvested, in percent per year, for the cohort's cells (red) and for all never-treated cells (grey, the same series in every panel). The dashed line marks the start of the cohort year.}
+\label{fig:raw}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{paper/es_sunab.png}
+\caption{Sun--Abraham event study, unadjusted (grey) and pine-adjusted (red). Horizontal axis: years since the cohort year (event time). Vertical axis: effect on the share of cell area harvested, in percentage points per year. Reference period $-2$, fixed at zero. Bars are pointwise 95\% confidence intervals from standard errors clustered on 50~km blocks.}
+\label{fig:sunab}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{paper/es_cs_uncond.png}
+\caption{Event study, Callaway--Sant'Anna, without pine adjustment. Axes, reference period and bands as in Figure~\ref{fig:es}.}
+\label{fig:es_uncond}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{paper/es_cs_by_cohort_uncond.png}
+\caption{Callaway--Sant'Anna estimates by cohort, without pine adjustment. Horizontal axis: calendar year. Vertical axis: ATT$(g,t)$, the effect on cohort $g$'s share of cell area harvested in year $t$, in percentage points per year, relative to the cohort's base year $g-2$. Grey: pre-treatment; orange: anticipation year $g-1$; red: from the cohort year on. The dashed line falls just after the base year. All panels share one vertical scale, so cohorts can be compared directly; the wide bands of the smallest cohorts (2011, 2013, 2014) reflect their few cells. Bars are 95\% simultaneous confidence bands.}
+\label{fig:cohort_uncond}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{paper/es_cs_by_cohort_pine.png}
+\caption{Callaway--Sant'Anna estimates by cohort, pine-adjusted (doubly robust). Axes, colours and scale as in Figure~\ref{fig:cohort_uncond}.}
+\label{fig:cohort_pine}
+\end{figure}
+
+\end{document}

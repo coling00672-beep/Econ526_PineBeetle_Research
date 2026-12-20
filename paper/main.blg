@@ -1,0 +1,49 @@
+This is BibTeX, Version 0.99e (TeX Live 2026)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: plainnat.bst
+Database file #1: references.bib
+Warning--empty year in bcfids
+Warning--empty year in bccutblocks
+You've used 22 entries,
+            2773 wiz_defined-function locations,
+            731 strings with 9290 characters,
+and the built_in function-call counts, 9947 in all, are:
+= -- 909
+> -- 579
+< -- 16
++ -- 199
+- -- 177
+* -- 807
+:= -- 1567
+add.period$ -- 78
+call.type$ -- 22
+change.case$ -- 127
+chr.to.int$ -- 22
+cite$ -- 46
+duplicate$ -- 408
+empty$ -- 792
+format.name$ -- 211
+if$ -- 2044
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 14
+newline$ -- 130
+num.names$ -- 88
+pop$ -- 237
+preamble$ -- 1
+purify$ -- 103
+quote$ -- 0
+skip$ -- 320
+stack$ -- 0
+substring$ -- 379
+swap$ -- 20
+text.length$ -- 1
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 242
+warning$ -- 2
+while$ -- 94
+width$ -- 0
+write$ -- 310
+(There were 2 warnings)
