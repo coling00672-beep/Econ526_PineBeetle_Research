@@ -163,6 +163,7 @@ thin <- function(dat, frac = 0.2, seed = 1) {
 # given; est_method can be "dr" (doubly robust), "reg" or "ipw".
 cs_fit <- function(dat, xf = ~ 1, y = "cut_share", anticipation = P$anticipation,
                    control_group = P$control_group, est_method = "dr") {
+  set.seed(P$seed)   # fixes the bootstrap draws in att_gt and the aggte that follows
   did::att_gt(yname = y, tname = "year", idname = "cell_id", gname = "cohort",
               xformla = xf, data = as.data.frame(dat),
               control_group = control_group, anticipation = anticipation,

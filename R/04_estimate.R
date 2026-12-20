@@ -102,24 +102,41 @@ ggsave(file.path(DIR$fig, "raw_trends_by_cohort.png"), p_raw, width = 11, height
 # cells' change over the same years. Points before the dashed line are that
 # cohort's own pre-trend test. Simultaneous 95% bands when did reports a
 # critical value, pointwise otherwise.
-cohort_es <- function(cs, title) {
+cohort_tab <- function(cs) {
   crit <- if (!is.null(cs$c) && is.finite(cs$c)) cs$c else 1.96
-  d <- tibble(cohort = cs$group, year = cs$t, att = cs$att, se = cs$se) |>
+  tibble(cohort = cs$group, year = cs$t, att = cs$att, se = cs$se) |>
     left_join(n_lab, by = "cohort") |>
     mutate(lo = att - crit * se, hi = att + crit * se,
            period = ifelse(year < cohort, "Pre", "Post"))
+}
+d_cs0 <- cohort_tab(cs0)
+d_cs1 <- cohort_tab(cs1)
+
+# One vertical scale for every panel in both figures, so cohorts can be compared
+# directly: the full range of point estimates, widened to the 2nd-98th
+# percentile of band ends. The few very wide bands of the smallest cohorts
+# (2011, 2013, 2014) are cut at the panel edge instead of squeezing the rest.
+d_both <- bind_rows(d_cs0, d_cs1)
+Y_LIM  <- range(d_both$att,
+                quantile(c(d_both$lo, d_both$hi), c(0.02, 0.98), na.rm = TRUE),
+                na.rm = TRUE)
+
+cohort_es <- function(d, title) {
   ggplot(d, aes(year, att, colour = period)) +
     geom_hline(yintercept = 0) +
     geom_vline(aes(xintercept = cohort - 0.5), linetype = "dashed", colour = "grey40") +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.3, na.rm = TRUE) +
     geom_point(size = 1.2) +
-    facet_wrap(~ lab, ncol = 3, scales = "free_y") +
+    facet_wrap(~ lab, ncol = 3) +
+    coord_cartesian(ylim = Y_LIM) +
     scale_colour_manual(values = c(Pre = "grey35", Post = "red3")) +
-    labs(title = title, x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
+    labs(title = title,
+         subtitle = "Same vertical scale in every panel; bands extending beyond it are cut at the panel edge",
+         x = NULL, y = "ATT(g, t), cut share", colour = NULL) +
     theme_bw() + theme(legend.position = "bottom")
 }
 ggsave(file.path(DIR$fig, "es_cs_by_cohort_uncond.png"),
-       cohort_es(cs0, "Callaway-Sant'Anna by cohort, unadjusted"), width = 11, height = 9)
+       cohort_es(d_cs0, "Callaway-Sant'Anna by cohort, unadjusted"), width = 11, height = 9)
 ggsave(file.path(DIR$fig, "es_cs_by_cohort_pine.png"),
-       cohort_es(cs1, "Callaway-Sant'Anna by cohort, pine-adjusted (doubly robust)"),
+       cohort_es(d_cs1, "Callaway-Sant'Anna by cohort, pine-adjusted (doubly robust)"),
        width = 11, height = 9)

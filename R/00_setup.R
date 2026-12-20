@@ -44,6 +44,10 @@ P <- list(
   # controls come from the same forest types as treated cells. NA = off.
   zone_min_share = 0.01,
   block_m    = 50000,  # side of the cluster blocks, metres
+  # Seed for the Callaway-Sant'Anna multiplier bootstrap. cs_fit() sets it before
+  # every fit, so each model's standard errors reproduce exactly on their own,
+  # whatever ran before them.
+  seed       = 526,
 
   # ---- Specification switches ------------------------------------------
   # Defaults reproduce the current main specification. 03b_diagnostics.R

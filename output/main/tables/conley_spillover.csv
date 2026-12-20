@@ -1,0 +1,5 @@
+"model","term","se_type","est","se"
+"TWFE, 3,000-cell sample","treated","cluster 50 km blocks",0.0074061047531221,0.0010733217426904
+"TWFE, 3,000-cell sample","treated","Conley 30 km",0.0074061047531221,0.00116411229472917
+"TWFE + spillover, full sample","treated","cluster 50 km blocks",0.00677714086137446,0.000707285064502345
+"TWFE + spillover, full sample","nbr_share","cluster 50 km blocks",-0.0089118360983318,0.00544451500410431
