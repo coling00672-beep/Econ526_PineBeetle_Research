@@ -59,3 +59,19 @@ data/**
 *.parquet
 *.rds
 
+# Drafting files (kept locally, not published)
+CLAUDE.md
+paper/claude_outline.*
+paper/MPB_design_reference.pdf
+paper/references_full.bib
+paper/_to_delete/
+paper/tmp*.tmp
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
